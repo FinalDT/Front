@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import { Button } from '@/components/ui';
+import { sendChatMessage, getSessionSummary, getHint } from '@/lib/tutorApi';
 
 // 채팅 컴포넌트들을 동적 로딩 (안전한 방식)
 const ChatBubble = dynamic(() => 
@@ -59,11 +60,10 @@ const TypingIndicator = dynamic(() =>
 });
 
 import { session, storage, generateId, delay } from '@/lib/utils';
-import { 
-  ChatMessage, 
-  generateTutorResponse, 
+import {
+  ChatMessage,
   mockRecommendedActions,
-  mockPersonalContext 
+  mockPersonalContext
 } from '@/lib/mockData';
 import { cn } from '@/lib/utils';
 
@@ -82,6 +82,7 @@ export default function TutorPage() {
   const [showContextSummary, setShowContextSummary] = useState(false);
   const [personalContext, setPersonalContext] = useState(mockPersonalContext);
   const [showSidebar, setShowSidebar] = useState(true);
+  const [lastGeneratedQuestion, setLastGeneratedQuestion] = useState<any>(null);
 
   // Initialize component
   useEffect(() => {
@@ -109,21 +110,70 @@ export default function TutorPage() {
       setMessages(restoredMessages);
     }
 
-    // Welcome message for first visit
+    // Welcome message for first visit - 진단 테스트 요약 호출
     if (!savedMessages || savedMessages.length === 0) {
-      setTimeout(() => {
-        const welcomeMessage: ChatMessage = {
-          id: generateId(),
-          content: "안녕하세요! 저는 여러분의 수학 학습을 도와드리는 AI 튜터입니다. 😊\n\n현재 학습기록을 보니 최근 문제들에서 어려움을 겪고 계시는군요. 무엇을 도와드릴까요?",
-          sender: 'tutor',
-          timestamp: new Date(),
-          actions: [
-            { label: "이차방정식 설명해주세요", action: "이차방정식이 뭐예요?" },
-            { label: "함수 그래프 그리는 법", action: "함수 그래프를 어떻게 그려요?" },
-            { label: "분수 계산 도와주세요", action: "분수 계산을 도와주세요" }
-          ]
-        };
-        setMessages([welcomeMessage]);
+      setTimeout(async () => {
+        setIsTyping(true);
+
+        try {
+          // 학년별 고정 ID 가져오기 (tutorApi.ts의 getGradeBasedIds 로직과 동일)
+          const currentGrade = localStorage.getItem('currentGrade') || '8';
+          let learnerID, sessionId;
+
+          switch (currentGrade) {
+            case '9': // 중3
+              learnerID = 'A090000049';
+              sessionId = 'rt-20250918:first6:A090000049:0';
+              break;
+            case '8': // 중2
+              learnerID = 'A080000014';
+              sessionId = 'rt-20250928:first6:A080000014:0';
+              break;
+            case '7': // 중1
+              learnerID = 'A070000533';
+              sessionId = 'rt-20250918:first6:A070000533:0';
+              break;
+            default:
+              learnerID = 'A080000014';
+              sessionId = 'rt-20250928:first6:A080000014:0';
+          }
+
+          // 진단 테스트 요약 API 호출
+          const summaryResponse = await getSessionSummary(learnerID, sessionId);
+
+          const welcomeMessage: ChatMessage = {
+            id: generateId(),
+            content: summaryResponse.feedback,
+            sender: 'tutor',
+            timestamp: new Date(),
+            actions: [
+              { label: "약점 개념 학습하기", action: "약점 개념을 설명해주세요" },
+              { label: "유사 문제 풀어보기", action: "비슷한 문제를 더 주세요" },
+              { label: "다른 질문하기", action: "다른 수학 질문이 있어요" }
+            ]
+          };
+
+          setMessages([welcomeMessage]);
+        } catch (error) {
+          console.error('Session summary API error:', error);
+
+          // 폴백 메시지
+          const fallbackMessage: ChatMessage = {
+            id: generateId(),
+            content: "안녕하세요! 저는 여러분의 수학 학습을 도와드리는 AI 튜터입니다. 😊\n\n진단 테스트 결과를 분석하고 있습니다. 어떤 문제에 대해 도움이 필요하신가요?",
+            sender: 'tutor',
+            timestamp: new Date(),
+            actions: [
+              { label: "이차방정식 설명해주세요", action: "이차방정식이 뭐예요?" },
+              { label: "함수 그래프 그리는 법", action: "함수 그래프를 어떻게 그려요?" },
+              { label: "분수 계산 도와주세요", action: "분수 계산을 도와주세요" }
+            ]
+          };
+
+          setMessages([fallbackMessage]);
+        }
+
+        setIsTyping(false);
       }, 1000);
     }
 
@@ -168,33 +218,58 @@ export default function TutorPage() {
     setIsSending(true);
     setIsTyping(true);
 
-    // Simulate thinking time
-    await delay(Math.random() * 200 + 300);
+    try {
+      // Prepare conversation history for API
+      const conversationHistory = messages.map(msg => ({
+        role: msg.sender === 'user' ? 'user' as const : 'assistant' as const,
+        content: msg.content
+      }));
 
-    // Generate tutor responses
-    const tutorResponses = generateTutorResponse(userMessage.content);
-    
-    // Send responses one by one with streaming effect
-    for (let i = 0; i < tutorResponses.length; i++) {
+      // 메시지 유형 분석
+      const messageContent = userMessage.content.toLowerCase();
+      const isHintRequest = messageContent.includes('힌트') ||
+                           messageContent.includes('hint') ||
+                           messageContent.includes('도와') ||
+                           messageContent.includes('어떻게') ||
+                           messageContent.includes('방법');
+
+      let response;
+
+      if (isHintRequest) {
+        console.log('🎯 힌트 요청 감지 - getHint API 호출');
+        console.log('📝 사용할 문제 데이터:', lastGeneratedQuestion);
+
+        if (!lastGeneratedQuestion) {
+          console.log('⚠️ 저장된 문제 데이터가 없음 - 일반 채팅으로 처리');
+          response = await sendChatMessage(userMessage.content, conversationHistory);
+        } else {
+          response = await getHint(lastGeneratedQuestion, userMessage.content, conversationHistory);
+        }
+      } else {
+        console.log('💬 일반 채팅 - sendChatMessage API 호출');
+        response = await sendChatMessage(userMessage.content, conversationHistory);
+      }
+
+      // Create tutor response message
       const responseMessage: ChatMessage = {
         id: generateId(),
-        content: tutorResponses[i] || '',
+        content: response.feedback,
         sender: 'tutor',
         timestamp: new Date(),
-        actions: i === tutorResponses.length - 1 ? getQuickActions(userMessage.content) : []
+        actions: getQuickActions(userMessage.content)
       };
 
       // Add empty message first for streaming effect
       setMessages(prev => [...prev, { ...responseMessage, content: '' }]);
       setCurrentStreamingMessage(responseMessage);
 
-      // Wait for typing animation to complete
-      await delay(responseMessage.content.length * 25 + 500);
+      // Simulate typing animation
+      await delay(Math.min(response.feedback.length * 20, 2000) + 500);
 
       // Update with final content
-      setMessages(prev => 
-        prev.map(msg => 
-          msg.id === responseMessage.id 
+      setMessages(prev =>
+        prev.map(msg =>
+          msg.id === responseMessage.id
             ? { ...msg, content: responseMessage.content, actions: responseMessage.actions || [] }
             : msg
         )
@@ -202,10 +277,45 @@ export default function TutorPage() {
 
       setCurrentStreamingMessage(null);
 
-      // Small delay between multiple responses
-      if (i < tutorResponses.length - 1) {
-        await delay(300);
+      // If API returned generated question data, add follow-up message
+      if (response.generated_question_data) {
+        // 생성된 문제 데이터 저장
+        setLastGeneratedQuestion(response.generated_question_data);
+        console.log('💾 문제 데이터 저장됨:', response.generated_question_data);
+
+        await delay(500);
+
+        const questionMessage: ChatMessage = {
+          id: generateId(),
+          content: `📝 **유사 문제**\n\n${response.generated_question_data.new_question_text}`,
+          sender: 'tutor',
+          timestamp: new Date(),
+          actions: [
+            { label: "힌트 주세요", action: "이 문제에 대한 힌트를 주세요" },
+            { label: "풀이 과정 설명", action: "이 문제의 풀이 과정을 설명해주세요" },
+            { label: "정답 확인", action: `정답이 ${response.generated_question_data.correct_answer}인가요?` }
+          ]
+        };
+
+        setMessages(prev => [...prev, questionMessage]);
       }
+
+    } catch (error) {
+      console.error('AI Tutor API error:', error);
+
+      // Fallback to mock response on error
+      const fallbackMessage: ChatMessage = {
+        id: generateId(),
+        content: "죄송합니다. 일시적으로 서비스에 문제가 발생했습니다. 잠시 후 다시 시도해주세요.",
+        sender: 'tutor',
+        timestamp: new Date(),
+        actions: [
+          { label: "다시 시도", action: userMessage.content },
+          { label: "다른 질문하기", action: "다른 수학 질문이 있어요" }
+        ]
+      };
+
+      setMessages(prev => [...prev, fallbackMessage]);
     }
 
     setIsTyping(false);

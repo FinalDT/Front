@@ -166,25 +166,52 @@ export default function AuthPage() {
         </div>
       </div>
 
-      {/* Success Modal */}
+      {/* Success Modal - Neo-Brutalism Style */}
       <Modal
         isOpen={showModal}
         onClose={() => {}}
-        className="max-w-sm"
+        className="max-w-md"
       >
-        <div className="text-center space-y-4">
-          <div className="w-16 h-16 mx-auto bg-green-100 border-[3px] border-green-600 flex items-center justify-center">
-            <div className="text-[24px]">✅</div>
+        <div className="text-center space-y-8 p-6">
+          {/* Success Icon with Neo-Brutalism styling */}
+          <div className="relative mx-auto w-24 h-24">
+            <div className="absolute inset-0 bg-accent border-[4px] border-ink shadow-[8px_8px_0_rgba(0,0,0,1)] transform rotate-3"></div>
+            <div className="relative w-full h-full bg-green-400 border-[4px] border-ink shadow-[6px_6px_0_rgba(0,0,0,1)] flex items-center justify-center transform -rotate-2">
+              <div className="text-[36px] transform -rotate-1">🎉</div>
+            </div>
           </div>
-          <div>
-            <h3 className="text-[18px] font-bold text-ink mb-2">
-              로그인 성공!
+
+          {/* Title with strong typography */}
+          <div className="space-y-3">
+            <h3 className="text-[28px] font-black text-ink uppercase tracking-wide transform -skew-x-2">
+              성공!
             </h3>
-            <p className="text-[14px] text-ink opacity-70">
-              대시보드로 이동합니다...
+            <div className="relative">
+              <div className="absolute inset-0 bg-yellow-300 border-[3px] border-ink shadow-[4px_4px_0_rgba(0,0,0,1)] transform rotate-1"></div>
+              <div className="relative bg-white border-[3px] border-ink shadow-[3px_3px_0_rgba(0,0,0,1)] p-3 transform -rotate-1">
+                <p className="text-[16px] font-bold text-ink">
+                  대시보드로 이동 중...
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Loading indicator with neo-brutalism style */}
+          <div className="flex justify-center items-center space-x-2">
+            <div className="w-4 h-4 bg-accent border-[2px] border-ink shadow-[2px_2px_0_rgba(0,0,0,1)] animate-bounce"></div>
+            <div className="w-4 h-4 bg-yellow-300 border-[2px] border-ink shadow-[2px_2px_0_rgba(0,0,0,1)] animate-bounce" style={{animationDelay: '0.1s'}}></div>
+            <div className="w-4 h-4 bg-green-400 border-[2px] border-ink shadow-[2px_2px_0_rgba(0,0,0,1)] animate-bounce" style={{animationDelay: '0.2s'}}></div>
+          </div>
+
+          {/* Progress bar */}
+          <div className="space-y-2">
+            <div className="w-full h-3 bg-bg border-[3px] border-ink shadow-[3px_3px_0_rgba(0,0,0,1)] overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-accent via-yellow-300 to-green-400 border-r-[2px] border-ink animate-pulse transform origin-left scale-x-75"></div>
+            </div>
+            <p className="text-[12px] font-bold text-ink opacity-70 uppercase tracking-wider">
+              잠시만 기다려주세요...
             </p>
           </div>
-          <div className="w-8 h-8 mx-auto border-[3px] border-accent border-t-transparent rounded-full animate-spin" />
         </div>
       </Modal>
     </div>

@@ -224,11 +224,20 @@ export function generateLearnerID(grade: Grade): string {
   return `A${internationalGrade.toString().padStart(2, '0')}0000586`;
 }
 
-// testID 생성 (자동 생성)
-export function generateTestID(): string {
-  const timestamp = Date.now().toString(36);
-  const random = Math.random().toString(36).substring(2, 8);
-  return `T${timestamp}${random}`.toUpperCase();
+// testID 생성 (학년 기반: A070000001 형식)
+export function generateTestID(grade: Grade): string {
+  const internationalGrade = gradeToInternationalGrade(grade);
+  const gradeCode = internationalGrade.toString().padStart(2, '0');
+  const sequenceNumber = Math.floor(Math.random() * 900 + 100); // 001-999 사이
+  return `A${gradeCode}0000${sequenceNumber.toString().padStart(3, '0')}`;
+}
+
+// assessmentItemID 생성 (A070001006 형식: 학년 + 001 + 문제번호)
+export function generateAssessmentItemID(grade: Grade, questionIndex: number): string {
+  const internationalGrade = gradeToInternationalGrade(grade);
+  const gradeCode = internationalGrade.toString().padStart(2, '0');
+  const questionNumber = (questionIndex + 1).toString().padStart(3, '0'); // 1-based index
+  return `A${gradeCode}001${questionNumber}`;
 }
 
 // learnerProfile 생성 (F;S01;{국제학년})
@@ -265,16 +274,59 @@ export function convertAnswerToBlobData(
   };
 }
 
+// learnerID를 직접 지정하여 블롭 스토리지 형식으로 변환
+export function convertAnswerToBlobDataWithLearnerID(
+  userAnswer: UserAnswer,
+  learnerID: string,
+  testID: string,
+  grade: Grade,
+  questionIndex: number
+): BlobStorageData {
+  // 새로운 assessmentItemID 생성 (A070001006 형식)
+  const assessmentItemID = generateAssessmentItemID(grade, questionIndex);
+
+  return {
+    learnerID: learnerID,
+    learnerProfile: generateLearnerProfile(grade),
+    testID: testID,
+    assessmentItemID: assessmentItemID,
+    answerCode: userAnswer.isCorrect ? "1" : "0",
+    Timestamp: formatTimestampForBlob(userAnswer.answeredAt)
+  };
+}
+
 // 퀴즈 결과 전체를 블롭 스토리지 형식으로 변환
 export function convertQuizResultsToBlobData(
   answers: UserAnswer[],
   grade: Grade
 ): BlobStorageData[] {
-  const testID = generateTestID();
+  const testID = generateTestID(grade);
+  const baseTime = new Date();
 
-  return answers.map(answer =>
-    convertAnswerToBlobData(answer, grade, testID)
-  );
+  // 로컬스토리지에서 현재 learnerID 가져오기 (없으면 기본값 생성)
+  let currentLearnerID = generateLearnerID(grade);
+  if (typeof window !== 'undefined') {
+    const storedLearnerID = localStorage.getItem('currentLearnerID');
+    if (storedLearnerID) {
+      currentLearnerID = storedLearnerID;
+      console.log('📖 저장된 LearnerID 사용:', currentLearnerID);
+    } else {
+      console.log('🔄 새 LearnerID 생성:', currentLearnerID);
+    }
+  }
+
+  return answers.map((answer, index) => {
+    // 각 문제별로 1초씩 증가하는 시간 생성
+    const answeredTime = new Date(baseTime.getTime() + (index * 1000));
+
+    // userAnswer의 answeredAt을 덮어쓰기
+    const modifiedAnswer = {
+      ...answer,
+      answeredAt: answeredTime
+    };
+
+    return convertAnswerToBlobDataWithLearnerID(modifiedAnswer, currentLearnerID, testID, grade, index);
+  });
 }
 
 // 블롭 스토리지 데이터를 콘솔에 출력 (개발용)

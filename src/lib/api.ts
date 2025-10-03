@@ -140,15 +140,15 @@ export function validateResponse<T>(data: unknown, validator?: (data: unknown) =
 // 새로운 백엔드 API 타입들
 export interface APIResponse {
   success: boolean;
+  data: {
+    generated_questions: Question[];
+    total_generated: number;
+    concepts_used: number;
+    grade_info: GradeInfo;
+    retrieval_strategy?: string;
+    target_accuracy_range?: string;
+  };
   message?: string;
-  generated_questions: Question[];
-  total_generated: number;
-  concepts_used: number;
-  grade_info: GradeInfo;
-  retrieval_strategy?: string;
-  target_accuracy_range?: string;
-  validation?: ValidationInfo;
-  status_code?: number;
 }
 
 export interface Question {
@@ -159,16 +159,13 @@ export interface Question {
   answer: string;              // 정답 (①, ②, ③, ④)
   explanation: string;         // 해설
   svg_content: string | null;  // SVG 그림 (도형 문제시)
-  skip: boolean;               // 건너뛰기 여부
-  id: string;                  // 문제 ID (중복)
   metadata: {
     grade: number;             // 학년 (7=중1, 8=중2, 9=중3)
-    term: string;              // 학기 ("1학기", "2학기")
+    term: number;              // 학기 (1, 2)
     concept_name: string;      // 개념명
     chapter_name: string;      // 단원명
     difficulty_band: string;   // 난이도 (상/중/하)
     knowledge_tag: string;     // 지식 태그
-    unit_name: string;         // 단원명
   };
 }
 
@@ -178,10 +175,6 @@ export interface GradeInfo {
   grade_description: string;   // 학년 설명 ("중학교 2학년")
 }
 
-export interface ValidationInfo {
-  validation_passed: boolean;
-  validation_errors?: string[];
-}
 
 // 기존 문제 생성 API 관련 타입들 (호환성 유지)
 export interface GenerateQuestionsRequest {
@@ -197,7 +190,7 @@ export interface GenerateQuestionsResponse {
 
 // QuizQuestion 임포트 (mockData에서)
 import { QuizQuestion, mockQuizQuestions } from './mockData';
-import { numberToGrade } from './utils';
+import { numberToGrade, gradeToInternationalGrade, Grade, generateLearnerID } from './utils';
 
 /**
  * API Question을 기존 QuizQuestion 형태로 변환
@@ -207,13 +200,13 @@ import { numberToGrade } from './utils';
 export function convertApiQuestionToQuizQuestion(apiQuestion: Question): QuizQuestion {
   // 정답 문자열을 인덱스로 변환 (① → 0, ② → 1, ③ → 2, ④ → 3)
   const answerIndex = convertAnswerToIndex(apiQuestion.answer);
-  
-  // 난이도 변환 (상/중/하 → easy/medium/hard)
+
+  // 난이도 변환 (상/중/하 → hard/medium/easy)
   const difficulty = convertDifficulty(apiQuestion.metadata.difficulty_band);
-  
+
   // 학년 변환 (7=중1, 8=중2, 9=중3)
   const grade = convertGrade(apiQuestion.metadata.grade);
-  
+
   return {
     id: apiQuestion.assessmentItemID,
     question: apiQuestion.question_text,
@@ -292,39 +285,23 @@ export async function generateQuestions(
   grade: number,
   semester: number
 ): Promise<QuizQuestion[]> {
-  try {
-    // 새로운 백엔드 API 엔드포인트
-    const apiUrl = 'http://localhost:7071/api/create_by_view_rag_personalized';
-    
-    const response = await fetch(`${apiUrl}?grade=${grade}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      cache: 'no-store', // 항상 최신 문제 생성
-    });
+  console.log('📚 Mock 데이터 사용:', {
+    grade,
+    semester
+  });
 
-    if (!response.ok) {
-      throw new Error(`문제 생성 실패: ${response.status} ${response.statusText}`);
-    }
+  // learnerID 생성 및 로컬스토리지 저장
+  const koreanGrade = numberToGrade(grade) as Grade;
+  const learnerID = generateLearnerID(koreanGrade);
 
-    const result: APIResponse = await response.json();
-
-    if (!result.success || !result.generated_questions) {
-      throw new Error(result.message || '문제 생성에 실패했습니다.');
-    }
-
-    // API 응답을 기존 QuizQuestion 형태로 변환
-    const convertedQuestions = result.generated_questions.map(convertApiQuestionToQuizQuestion);
-    
-    return convertedQuestions;
-  } catch (error) {
-    console.error('문제 생성 API 호출 실패:', error);
-    
-    // API 호출 실패 시 기존 mock 데이터로 폴백
-    console.warn('API 호출 실패로 인해 mock 데이터를 사용합니다.');
-    return getFallbackQuestions(grade);
+  // 로컬스토리지에 현재 learnerID 저장
+  if (typeof window !== 'undefined') {
+    localStorage.setItem('currentLearnerID', learnerID);
+    console.log('💾 LearnerID 저장됨:', learnerID);
   }
+
+  // Mock 데이터 사용
+  return getFallbackQuestions(grade);
 }
 
 /**

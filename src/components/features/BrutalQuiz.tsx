@@ -7,9 +7,10 @@ import { Button, Modal } from '@/components/ui';
 import { AnimatedQuizTimer } from './AnimatedQuizTimer';
 import { QuizQuestion } from '@/lib/mockData';
 import { Grade, storage, processSvgImage, UserAnswer, convertQuizResultsToBlobData, logBlobData } from '@/lib/utils';
+import { sendQuizDataToExternalServices } from '@/lib/eventHub';
 import { generateQuestions } from '@/lib/api';
 import { cn } from '@/lib/utils';
-import { transformQuizDataForBackend, sendQuizDataToBackend } from '@/lib/backendUtils';
+// import { transformQuizDataForBackend, sendQuizDataToBackend } from '@/lib/backendUtils'; // SQL Server 전송 비활성화
 
 interface BrutalQuizProps {
   sessionId: string;
@@ -281,14 +282,41 @@ export function BrutalQuiz({ sessionId }: BrutalQuizProps) {
     setSelectedAnswer(answerIndex);
   };
 
+  // 숫자만 추출해서 비교하는 함수
+  const extractNumbers = (text: string): string => {
+    // 숫자, 소수점, 음수 기호만 추출
+    return text.replace(/[^0-9.-]/g, '').trim();
+  };
+
+  // 정답 확인 함수 (숫자만 비교)
+  const checkAnswer = (selectedIndex: number, correctIndex: number): boolean => {
+    // 인덱스가 동일하면 정답
+    if (selectedIndex === correctIndex) return true;
+
+    // 선택한 답과 정답의 텍스트에서 숫자만 추출해서 비교
+    const selectedText = question.options[selectedIndex];
+    const correctText = question.options[correctIndex];
+
+    const selectedNumber = extractNumbers(selectedText);
+    const correctNumber = extractNumbers(correctText);
+
+    // 숫자가 있고 동일하면 정답 처리
+    if (selectedNumber && correctNumber && selectedNumber === correctNumber) {
+      console.log(`🔢 숫자 기반 정답 처리: "${selectedText}" → "${selectedNumber}" = "${correctNumber}" ← "${correctText}"`);
+      return true;
+    }
+
+    return false;
+  };
+
   const handleSubmitAnswer = () => {
     if (selectedAnswer === null || showFeedback) return;
 
     setIsLoading(true);
     setIsTimerActive(false);
 
-    // Check if answer is correct
-    const isCorrect = selectedAnswer === question.correctAnswer;
+    // Check if answer is correct (숫자 기반 비교 포함)
+    const isCorrect = checkAnswer(selectedAnswer, question.correctAnswer);
     setFeedbackType(isCorrect ? 'correct' : 'wrong');
 
     // 문제 소요 시간 계산
@@ -349,13 +377,17 @@ export function BrutalQuiz({ sessionId }: BrutalQuizProps) {
     setShowFeedback(false);
     setFeedbackType(null);
     setSelectedAnswer(null);
-    
+
     if (currentQuestion < questions.length - 1) {
       setCurrentQuestion(prev => prev + 1);
     } else {
-      // Quiz completed
+      // Quiz completed - 즉시 로딩 상태로 전환
       setIsLoading(true);
 
+      // 바로 로딩 페이지로 이동 (백그라운드에서 데이터 처리)
+      router.push('/loading');
+
+      // 백그라운드에서 데이터 저장 및 전송 처리
       setTimeout(async () => {
         const session = storage.get('guestSession');
         if (session) {
@@ -367,26 +399,7 @@ export function BrutalQuiz({ sessionId }: BrutalQuizProps) {
         }
         storage.set('quizCompleted', true);
 
-        // Send data to backend
-        try {
-          const backendData = transformQuizDataForBackend({
-            sessionId: sessionId,
-            grade: grade,
-            startTime: session?.startedAt || new Date(),
-            answers: answers.map((answer, index) => ({
-              questionIndex: index,
-              selectedAnswer: answer,
-              correctAnswer: questions[index]?.correctAnswer || 0,
-              submittedAt: answerTimestamps[index] || new Date()
-            }))
-          });
-
-          await sendQuizDataToBackend(backendData);
-          console.log('✅ Quiz data successfully sent to backend');
-        } catch (error) {
-          console.error('❌ Failed to send quiz data to backend:', error);
-          // Continue even if backend fails
-        }
+        // SQL Server 전송 비활성화 (Event Hub & Databricks만 사용)
 
         // Convert and log data for ML/Fabric dashboard (Blob Storage format)
         try {
@@ -398,7 +411,7 @@ export function BrutalQuiz({ sessionId }: BrutalQuizProps) {
             return {
               questionId: question.id,
               selectedAnswer: selectedAnswer,
-              isCorrect: selectedAnswer === question.correctAnswer,
+              isCorrect: checkAnswer(selectedAnswer, question.correctAnswer),
               answeredAt: answerTimestamps[index] || new Date()
             };
           }).filter((answer): answer is UserAnswer => answer !== null);
@@ -409,13 +422,17 @@ export function BrutalQuiz({ sessionId }: BrutalQuizProps) {
           // Log to console for verification
           logBlobData(blobData, `Quiz Results for Grade ${grade}`);
 
+          // Send to Event Hub and Databricks
+          await sendQuizDataToExternalServices(blobData);
+
           console.log('🔄 ML/Fabric Dashboard Data Ready:', blobData.length, 'records generated');
         } catch (error) {
           console.error('❌ Failed to convert quiz data to blob format:', error);
         }
 
-        router.push(`/results-teaser?session=${sessionId}`);
-      }, 500);
+        // 로딩 페이지에서 results-teaser로 자동 이동하도록 세션 정보 저장
+        storage.set('pendingSessionId', sessionId);
+      }, 100); // 더 빠른 처리
     }
   };
 
