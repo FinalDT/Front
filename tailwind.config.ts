@@ -24,6 +24,10 @@ const config: Config = {
         warning: 'var(--color-warning)',
         error: 'var(--color-error)',
         info: 'var(--color-info)',
+        // Accessibility Colors (WCAG AA)
+        'text-secondary': 'var(--color-text-secondary)',
+        'text-tertiary': 'var(--color-text-tertiary)',
+        'text-muted': 'var(--color-text-muted)',
       },
       borderWidth: {
         '3': '3px',

@@ -20,3 +20,6 @@ export { Modal } from './Modal';
 export type { ModalProps } from './Modal';
 
 export { JsonViewer } from './JsonViewer';
+
+export { LoadingSpinner, LoadingOverlay, SkeletonBox } from './LoadingSpinner';
+export type { LoadingSpinnerProps } from './LoadingSpinner';

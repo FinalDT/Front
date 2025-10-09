@@ -602,6 +602,337 @@ test: 테스트 추가/수정
 - [ ] **폰트 크기**: 최소 14px 이상
 - [ ] **포커스 표시**: 키보드 네비게이션 지원
 
+## 📊 데이터 플로우 아키텍처
+
+### 🎯 핵심 데이터 이동 구조
+
+STUDIYA는 **3단계 데이터 워크플로우**를 통해 개인화된 학습 경험을 제공합니다:
+
+```
+1. 퀴즈 데이터 수집 → 2. 로컬 저장소 관리 → 3. AI 튜터 컨텍스트 생성
+```
+
+### 1️⃣ 퀴즈 생성 및 응답 수집
+
+**문제 발생 이유**: 학년별 맞춤 문제 생성 필요
+**해결 방식**: RAG 기반 API로 개념별 문제 자동 생성
+**데이터 흐름**:
+
+```
+[사용자] → (학년 선택) → [프론트엔드]
+   ↓
+[Quiz API] POST /create_by_view_rag_personalized?grade=2
+   ↓ (Azure Function 백엔드)
+[RAG 엔진] → 개념 검색 → 문제 생성 → 검증
+   ↓
+[응답] { generated_questions: [...], total_generated: 6 }
+   ↓
+[프론트엔드] 데이터 변환:
+   - API 형식 (①②③④) → 인덱스 (0,1,2,3)
+   - 학년 (7,8,9) → 한국식 (중1,중2,중3)
+   - 난이도 (상/중/하) → (hard/medium/easy)
+   ↓
+[QuizQuestion[] 형태로 저장]
+```
+
+**핵심 변환 로직** (`quiz-api.ts`):
+- `convertApiQuestionToQuizQuestion()`: API 응답 → 앱 내부 형식
+- `convertAnswerToIndex()`: 정답 문자열 → 숫자 인덱스
+- `convertDifficulty()`: 한글 난이도 → 영문 키워드
+
+### 2️⃣ 로컬 스토리지 데이터 관리
+
+**문제 발생 이유**: 새로고침 시 데이터 손실 방지 + 오프라인 동작 지원
+**해결 방식**: Blob Storage 형식으로 LocalStorage 저장
+**데이터 구조**:
+
+```typescript
+// BlobStorageData 형식 (Azure Blob Storage 호환)
+{
+  testID: "test-20250110-중2-1학기",     // 테스트 고유 ID
+  grade: "중2",                          // 학년
+  semester: 1,                           // 학기
+  totalQuestions: 6,                     // 총 문제 수
+  results: [                             // 사용자 답변 배열
+    {
+      assessmentItemID: "A080003001",    // 문제 ID
+      concept_name: "유한소수",          // 개념명
+      question_text: "...",              // 문제 내용
+      user_answer: "①",                  // 사용자 답변
+      correct_answer: "①",               // 정답
+      is_correct: true,                  // 정답 여부
+      response_time_seconds: 15,         // 소요 시간
+      timestamp: "2025-01-10T12:00:00Z"  // 답변 시각
+    }
+  ],
+  timestamp: "2025-01-10T12:00:00Z"      // 전체 테스트 시각
+}
+```
+
+**저장 전략** (`storage.ts`):
+```typescript
+// 1. 퀴즈 시작 시
+storage.set('lastQuiz', { grade, semester, questions })
+
+// 2. 답변 제출 시 (매 문제마다 업데이트)
+storage.set('lastQuiz', {
+  ...previousData,
+  results: [...previousResults, newAnswer]
+})
+
+// 3. 퀴즈 완료 시 Blob 형식 변환
+const blobData = convertToBlobFormat(quizData)
+storage.set('lastQuizBlob', blobData)
+
+// 4. 백엔드 전송 (향후)
+await uploadToBlobStorage(blobData)
+```
+
+**저장 위치**:
+- `lastQuiz`: 현재 진행 중인 퀴즈 (임시)
+- `lastQuizBlob`: 완료된 퀴즈 Blob 데이터 (영구)
+- `auth_user_id`: 사용자 인증 ID
+- `guestSessionId`: 게스트 세션 ID
+
+### 3️⃣ AI 튜터 3단계 워크플로우
+
+**문제 발생 이유**: 단순 Q&A가 아닌 맥락 기반 개인화 튜터링 필요
+**해결 방식**: 3단계 순차 API 호출로 학습 컨텍스트 구축
+**데이터 흐름**:
+
+#### Step 1: 진단 요약 (Diagnosis Summary)
+```
+[LocalStorage에서 BlobData 로드]
+   ↓
+[Tutor API] POST /diagnosis_summary
+{
+  learnerID: "A08003001",           // 학년별 고유 ID
+  sessionID: "rt-20250110:first6:A08003001:M",
+  testID: "test-20250110-중2-1학기",
+  grade: "중2",
+  gender: "M"
+}
+   ↓ (Azure Function - GPT-4 분석)
+[응답] {
+  feedback: "6문제 중 4문제를 맞혔어요. 유한소수 개념은 잘 이해했지만...",
+  accuracy_rate: 66.7,
+  weak_concepts: ["무한소수", "순환소수"],
+  strong_concepts: ["유한소수"]
+}
+   ↓
+[채팅창에 전체 요약 표시]
+```
+
+#### Step 2: 개별 문항 피드백 (Item Feedback)
+```
+[사용자] "첫 번째 문제 왜 틀렸어?"
+   ↓
+[Tutor API] POST /item_feedback
+{
+  learnerID: "A08003001",
+  sessionID: "...",
+  testID: "...",
+  assessmentItemID: "A080003001",    // 특정 문제 ID
+  user_message: "첫 번째 문제 왜 틀렸어?",
+  conversation_history: [...]         // 이전 대화 이력
+}
+   ↓ (GPT-4 - 해당 문제 분석)
+[응답] {
+  feedback: "이 문제는 유한소수 판별 문제였어요. 분수 1/8을 소수로...",
+  related_concepts: ["유한소수", "분수→소수 변환"],
+  quick_replies: [
+    { text: "예시 문제 더 보기", action: "more_examples" },
+    { text: "개념 다시 설명", action: "explain_concept" }
+  ]
+}
+   ↓
+[채팅창에 개별 피드백 + 빠른 답장 버튼 표시]
+```
+
+#### Step 3: 힌트 제공 (Hint Provision)
+```
+[사용자] "비슷한 문제 하나만 예시로 보여줘"
+   ↓
+[Tutor API] POST /hint_provision
+{
+  learnerID: "A08003001",
+  sessionID: "...",
+  testID: "...",
+  assessmentItemID: "A080003001",
+  user_message: "비슷한 문제 하나만 예시로 보여줘",
+  conversation_history: [...]
+}
+   ↓ (GPT-4 - 힌트/예시 생성)
+[응답] {
+  hint: "예를 들어, 1/4 = 0.25는 유한소수예요. 분모를 2와 5로만 나눌 수 있거든요.",
+  example_problem: "3/8은 유한소수일까요?",
+  next_steps: ["개념 복습하기", "연습 문제 풀기"]
+}
+   ↓
+[채팅창에 힌트 + 예시 + 다음 단계 제안]
+```
+
+**컨텍스트 전달 구조**:
+```typescript
+// 대화 이력 누적 (conversation_history)
+[
+  { role: "assistant", content: "전체 진단 요약..." },
+  { role: "user", content: "첫 번째 문제 왜 틀렸어?" },
+  { role: "assistant", content: "이 문제는..." },
+  { role: "user", content: "비슷한 문제 예시 보여줘" },
+  // ... 최대 10개 대화 유지
+]
+```
+
+### 🔄 데이터 라이프사이클
+
+```
+1. 퀴즈 시작
+   → API에서 문제 생성
+   → LocalStorage에 임시 저장
+
+2. 문제 풀이
+   → 매 답변마다 LocalStorage 업데이트
+   → 진행률 실시간 반영
+
+3. 퀴즈 완료
+   → Blob 형식으로 변환
+   → LocalStorage 영구 저장
+   → (향후) Azure Blob Storage 업로드
+
+4. AI 튜터 진입
+   → LocalStorage에서 Blob 데이터 로드
+   → Step 1: 전체 진단 요약 생성
+   → Step 2~3: 개별 질문에 맥락 기반 답변
+
+5. 세션 종료
+   → 대화 이력 저장 (향후 학습 패턴 분석용)
+   → 다음 로그인 시 이전 데이터 복원
+```
+
+### 🛡️ 데이터 안전성 전략
+
+**문제 발생 이유**: API 장애 시 사용자 경험 저하 방지
+**해결 방식**: Graceful Degradation (우아한 성능 저하)
+
+#### 퀴즈 생성 실패 시
+```typescript
+try {
+  const questions = await generateQuestions(grade, semester)
+} catch (error) {
+  console.warn('API 실패 - Mock 데이터 사용')
+  return getFallbackQuestions(grade)  // 학년별 기본 문제
+}
+```
+
+#### 튜터 API 실패 시
+```typescript
+try {
+  const response = await callTutorAPI(step, message, sessionData)
+} catch (error) {
+  return {
+    feedback: "죄송해요, 지금은 답변하기 어려워요. 잠시 후 다시 시도해주세요.",
+    quick_replies: [
+      { text: "다시 시도", action: "retry" },
+      { text: "다른 질문하기", action: "new_question" }
+    ]
+  }
+}
+```
+
+#### 로컬 스토리지 쿼터 초과 시
+```typescript
+storage.set = (key, value) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch (quotaError) {
+    // 오래된 데이터 삭제 후 재시도
+    storage.remove('oldQuizData')
+    localStorage.setItem(key, JSON.stringify(value))
+  }
+}
+```
+
+### 📈 성능 최적화 전략
+
+**문제 발생 이유**: API 응답 지연으로 UX 저하
+**해결 방식**: 캐싱 + 낙관적 업데이트
+
+1. **퀴즈 데이터 캐싱** (10분)
+```typescript
+// Next.js ISR (Incremental Static Regeneration)
+export async function fetchQuizData(url, grade) {
+  return fetch(url, {
+    next: { revalidate: 600 }  // 10분마다 갱신
+  })
+}
+```
+
+2. **튜터 응답 스트리밍** (실시간 표시)
+```typescript
+// 향후 구현 예정
+const stream = await callTutorAPIStream(message)
+for await (const chunk of stream) {
+  updateChatUI(chunk)  // 청크 단위로 실시간 표시
+}
+```
+
+3. **낙관적 업데이트** (즉시 반영)
+```typescript
+// 사용자 메시지 즉시 표시 → API 응답 후 튜터 답변 추가
+addMessageToChat({ role: 'user', content: userMessage })
+const response = await callTutorAPI(...)
+addMessageToChat({ role: 'assistant', content: response.feedback })
+```
+
+### 🔍 데이터 추적 및 디버깅
+
+**개발자 도구 활용법**:
+
+```typescript
+// 1. 로컬 스토리지 확인
+console.log('현재 퀴즈:', storage.get('lastQuiz'))
+console.log('Blob 데이터:', storage.get('lastQuizBlob'))
+
+// 2. 튜터 API 호출 로그
+console.group('📊 Step 1: 진단 요약')
+console.log('Request:', diagnosisRequest)
+console.log('Response:', diagnosisResponse)
+console.groupEnd()
+
+// 3. 네트워크 탭에서 API 응답 확인
+// → Network → XHR → create_by_view_rag_personalized
+// → Response 탭에서 JSON 구조 확인
+```
+
+### 📦 타입 안전성
+
+**문제 발생 이유**: API 응답 형식 변경 시 런타임 에러
+**해결 방식**: TypeScript 타입 가드 + 검증
+
+```typescript
+// 타입 가드 함수
+export function isQuizGenerationResponse(data: unknown): data is QuizGenerationResponse {
+  return (
+    typeof data === 'object' &&
+    data !== null &&
+    'success' in data &&
+    'generated_questions' in data
+  )
+}
+
+// 사용 시
+const response = await fetch(url)
+const data = await response.json()
+
+if (!isQuizGenerationResponse(data)) {
+  throw new Error('Invalid API response format')
+}
+// 이제 data는 QuizGenerationResponse 타입으로 안전하게 사용 가능
+```
+
+---
+
 ## 🔧 팀 협업 가이드
 
 ### 👥 역할별 책임

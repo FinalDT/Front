@@ -65,7 +65,7 @@ export default function AuthPage() {
           <h1 className="text-[32px] md:text-[48px] font-bold text-ink mb-4">
             로그인
           </h1>
-          <p className="text-[16px] text-ink opacity-70">
+          <p className="text-[16px] text-text-secondary">
             간편하게 시작해보세요
           </p>
         </div>
@@ -85,7 +85,7 @@ export default function AuthPage() {
               <h2 className="text-[20px] font-bold text-ink">
                 데모 계정으로 체험하기
               </h2>
-              <p className="text-[14px] text-ink opacity-70">
+              <p className="text-[14px] text-text-secondary">
                 실제 회원가입 없이 모든 기능을 체험할 수 있습니다.<br />
                 클릭 한 번으로 시작하세요!
               </p>
@@ -120,7 +120,7 @@ export default function AuthPage() {
 
             {/* Demo Info */}
             <div className="pt-4 border-t-[3px] border-ink space-y-3">
-              <p className="text-[12px] text-ink opacity-60">
+              <p className="text-[12px] text-text-tertiary">
                 데모 계정 기능
               </p>
               <div className="grid grid-cols-2 gap-4 text-center">
@@ -132,7 +132,7 @@ export default function AuthPage() {
                 ].map((feature, index) => (
                   <div key={index} className="space-y-1">
                     <div className="text-[16px]">{feature.icon}</div>
-                    <div className="text-[10px] text-ink opacity-70">
+                    <div className="text-[10px] text-text-secondary">
                       {feature.label}
                     </div>
                   </div>
@@ -144,7 +144,7 @@ export default function AuthPage() {
 
         {/* Alternative Actions */}
         <div className="text-center space-y-4">
-          <div className="text-[12px] text-ink opacity-60">
+          <div className="text-[12px] text-text-tertiary">
             또는
           </div>
 
@@ -158,7 +158,7 @@ export default function AuthPage() {
 
             <button
               onClick={() => router.push('/')}
-              className="w-full p-2 text-[12px] text-ink opacity-60 hover:opacity-100 transition-opacity duration-150"
+              className="w-full p-2 text-[12px] text-text-tertiary hover:opacity-100 transition-opacity duration-150"
             >
               홈으로 돌아가기
             </button>
@@ -180,7 +180,7 @@ export default function AuthPage() {
             <h3 className="text-[18px] font-bold text-ink mb-2">
               로그인 성공!
             </h3>
-            <p className="text-[14px] text-ink opacity-70">
+            <p className="text-[14px] text-text-secondary">
               대시보드로 이동합니다...
             </p>
           </div>

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button, Card, Modal } from '@/components/ui';
 import { AnimatedQuizTimer } from './AnimatedQuizTimer';
-import { QuizQuestion } from '@/lib/mockData';
+import { QuizQuestion, GuestSession } from '@/lib/mockData';
 import { Grade, storage, processSvgImage } from '@/lib/utils';
 import { generateQuestions } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -30,7 +30,7 @@ export function Quiz({ sessionId }: QuizProps) {
   useEffect(() => {
     const loadQuestions = async () => {
       try {
-        const session = storage.get('guestSession');
+        const session = storage.get<GuestSession>('guestSession');
         if (!session || session.id !== sessionId) {
           router.push('/try');
           return;
@@ -43,7 +43,7 @@ export function Quiz({ sessionId }: QuizProps) {
         setQuestions(questions);
 
         // Load existing answers if any
-        const savedAnswers = storage.get('quizAnswers');
+        const savedAnswers = storage.get<number[]>('quizAnswers');
         if (savedAnswers) {
           setAnswers(savedAnswers);
           // Set current question's answer if exists
@@ -110,7 +110,7 @@ export function Quiz({ sessionId }: QuizProps) {
 
     if (isLastQuestion) {
       // 마지막 문제면 세션 완료 처리
-      const session = storage.get('guestSession');
+      const session = storage.get<GuestSession>('guestSession');
       if (session) {
         session.answers = newAnswers;
         session.completed = true;
@@ -141,7 +141,7 @@ export function Quiz({ sessionId }: QuizProps) {
       setIsLoading(true);
 
       // Complete the session
-      const session = storage.get('guestSession');
+      const session = storage.get<GuestSession>('guestSession');
       if (session) {
         session.answers = newAnswers;
         session.completed = true;
@@ -201,7 +201,7 @@ export function Quiz({ sessionId }: QuizProps) {
         <div className="text-center max-w-md mx-auto p-6">
           <div className="text-[48px] mb-4">⚠️</div>
           <h2 className="text-[20px] font-bold text-ink mb-2">문제 로딩 실패</h2>
-          <p className="text-[14px] text-ink opacity-70 mb-6">
+          <p className="text-[14px] text-text-secondary mb-6">
             {questionsError}
           </p>
           <div className="space-y-3">
@@ -259,7 +259,7 @@ export function Quiz({ sessionId }: QuizProps) {
               </button>
               <div>
                 <h1 className="text-[24px] font-bold text-ink">사전평가</h1>
-                <p className="text-[14px] text-ink opacity-70">{grade} 문제</p>
+                <p className="text-[14px] text-text-secondary">{grade} 문제</p>
               </div>
             </div>
 
@@ -328,10 +328,10 @@ export function Quiz({ sessionId }: QuizProps) {
                     {question.question}
                   </h2>
                   <div className="mt-2 flex items-center space-x-4">
-                    <span className="text-[12px] text-ink opacity-60">
+                    <span className="text-[12px] text-text-tertiary">
                       개념: {question.concept}
                     </span>
-                    <span className="text-[12px] text-ink opacity-60">
+                    <span className="text-[12px] text-text-tertiary">
                       난이도: {question.difficulty === 'easy' ? '쉬움' : question.difficulty === 'medium' ? '보통' : '어려움'}
                     </span>
                   </div>
@@ -419,7 +419,7 @@ export function Quiz({ sessionId }: QuizProps) {
                 `,
                 selectedAnswer === -1
                   ? 'border-ink bg-ink text-bg'
-                  : 'border-ink bg-bg text-ink opacity-60 hover:opacity-100'
+                  : 'border-ink bg-bg text-text-tertiary hover:opacity-100'
               )}
             >
               <span className="text-[14px]">모르겠어요</span>

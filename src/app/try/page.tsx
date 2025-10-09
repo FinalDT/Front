@@ -43,10 +43,8 @@ export default function TryPage() {
       storage.set('guestSessionId', guestSession.id);
       storage.set('guestSession', guestSession);
 
-      // Simulate loading
-      await new Promise(resolve => setTimeout(resolve, 800));
-
-      // Navigate to quiz
+      // 인위적 지연 제거 - 즉시 페이지 전환
+      // 로딩은 quiz 페이지에서 처리
       router.push(`/quiz?session=${guestSession.id}`);
     } catch (error) {
       console.error('Failed to start quiz:', error);
@@ -62,7 +60,7 @@ export default function TryPage() {
           <h1 className="text-[32px] leading-[40px] md:text-[48px] md:leading-[56px] font-[800] tracking-tight text-ink mb-3">
             사전평가 시작
           </h1>
-          <p className="text-[14px] md:text-[16px] leading-[20px] md:leading-[24px] text-ink opacity-70">
+          <p className="text-[14px] md:text-[16px] leading-[20px] md:leading-[24px] text-text-secondary">
             6문항으로 구성된 간단한 평가를 통해 현재 학습 수준을 확인해보세요.
           </p>
         </div>
@@ -76,7 +74,7 @@ export default function TryPage() {
               <h3 className="text-[14px] font-bold text-ink mb-1">
                 빠른 평가
               </h3>
-              <p className="text-[11px] text-ink opacity-70">
+              <p className="text-[11px] text-text-secondary">
                 6분 내외로 완료
               </p>
             </div>
@@ -99,7 +97,7 @@ export default function TryPage() {
                     <h2 className="text-[20px] font-bold text-ink">
                       학년을 선택해주세요
                     </h2>
-                    <p className="text-[13px] text-ink opacity-70">
+                    <p className="text-[13px] text-text-secondary">
                       선택한 학년에 맞는 문제가 출제됩니다
                     </p>
                   </div>
@@ -123,7 +121,7 @@ export default function TryPage() {
                     {isLoading ? '준비 중...' : '사전평가 시작하기'}
                   </Button>
 
-                  <p className="text-[11px] text-ink opacity-60">
+                  <p className="text-[11px] text-text-tertiary">
                     소요시간: 약 6분 | 문항 수: 6개
                   </p>
                 </div>
@@ -138,7 +136,7 @@ export default function TryPage() {
               <h3 className="text-[14px] font-bold text-ink mb-1">
                 상세한 결과
               </h3>
-              <p className="text-[11px] text-ink opacity-70">
+              <p className="text-[11px] text-text-secondary">
                 개념별 분석 제공
               </p>
             </div>

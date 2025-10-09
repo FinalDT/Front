@@ -104,7 +104,7 @@ export function JsonViewer({ data, title = 'JSON 데이터', className }: JsonVi
       </div>
 
       {/* Info */}
-      <div className="text-[12px] text-ink opacity-60">
+      <div className="text-[12px] text-text-tertiary">
         <span>크기: {new Blob([jsonString]).size} bytes</span>
         <span className="mx-2">•</span>
         <span>줄 수: {lineCount}</span>

@@ -36,9 +36,9 @@ export default function SettingsPage() {
     }
 
     // Load from localStorage or set defaults
-    const savedSettings = storage.get('userSettings');
+    const savedSettings = storage.get<UserSettings>('userSettings');
     const userId = session.getUserId();
-    
+
     if (savedSettings) {
       setSettings(savedSettings);
     } else {
@@ -149,7 +149,7 @@ export default function SettingsPage() {
               <h1 className="text-[32px] md:text-[48px] font-bold text-ink">
                 설정
               </h1>
-              <p className="text-[16px] text-ink opacity-70">
+              <p className="text-[16px] text-text-secondary">
                 프로필 및 환경설정
               </p>
             </div>
@@ -217,7 +217,7 @@ export default function SettingsPage() {
                     value={settings.grade}
                     onChange={handleGradeChange}
                   />
-                  <p className="text-[12px] text-ink opacity-70">
+                  <p className="text-[12px] text-text-secondary">
                     학년에 맞는 문제와 설명을 제공합니다
                   </p>
                 </div>
@@ -236,7 +236,7 @@ export default function SettingsPage() {
                     <div className="text-[14px] font-medium text-ink">
                       학습 알림
                     </div>
-                    <div className="text-[12px] text-ink opacity-70">
+                    <div className="text-[12px] text-text-secondary">
                       새로운 문제와 학습 팁을 알려드립니다
                     </div>
                   </div>
@@ -295,7 +295,7 @@ export default function SettingsPage() {
             >
               <div className="space-y-2">
                 <h3 className="text-[14px] font-medium text-ink">💡 도움말</h3>
-                <ul className="text-[12px] text-ink opacity-70 space-y-1 list-disc list-inside">
+                <ul className="text-[12px] text-text-secondary space-y-1 list-disc list-inside">
                   <li>설정은 자동으로 저장되며 모든 기기에서 동기화됩니다</li>
                   <li>학년 변경 시 다음 세션부터 해당 학년 문제가 출제됩니다</li>
                   <li>알림을 끄면 이메일과 브라우저 알림을 받지 않습니다</li>
@@ -329,7 +329,7 @@ export default function SettingsPage() {
                 >
                   로그아웃 하시겠습니까?
                 </h3>
-                <p className="text-[14px] text-ink opacity-70">
+                <p className="text-[14px] text-text-secondary">
                   로그아웃 후에도 설정과 학습 기록은 보존됩니다.
                 </p>
                 <div className="flex space-x-3">

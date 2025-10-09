@@ -1,22 +1,7 @@
-import { Grade } from './utils';
+import { Grade, QuizQuestion } from '@/types/quiz.types';
 
-// Quiz question interface
-export interface QuizQuestion {
-  id: string;
-  question: string;
-  options: string[];
-  correctAnswer: number;
-  concept: string;
-  difficulty: 'easy' | 'medium' | 'hard';
-  type?: '객관식' | '주관식' | '서술형';
-  image?: string; // 기존 이미지 URL 지원 (호환성)
-  imageSvg?: string; // SVG 이미지 문자열 (백엔드에서 전송)
-  imageAlt?: string; // 이미지 대체 텍스트 (접근성)
-  hint?: string;
-  isCorrect?: boolean;
-  timestamp?: Date | string;
-  explanation?: string;
-}
+// Re-export types for convenience
+export type { Grade, QuizQuestion };
 
 // Quiz result interface
 export interface QuizResult {
@@ -287,6 +272,7 @@ export interface GuestSession {
   startedAt: Date;
   answers?: number[];
   completed: boolean;
+  questionTimes?: number[];
 }
 
 // Personal context mock data
@@ -353,11 +339,11 @@ export interface ChatMessage {
   content: string;
   sender: 'user' | 'tutor';
   timestamp: Date;
-  isTyping?: boolean;
+  isTyping?: boolean | undefined;
   actions?: Array<{
     label: string;
     action: string;
-  }>;
+  }> | undefined;
 }
 
 // Mock tutor responses
@@ -436,5 +422,572 @@ export const mockRecommendedActions = [
     title: "유사 문제 풀기",
     description: "틀린 문제와 비슷한 유형",
     action: "similar_problems"
+  }
+];
+
+// ============================================
+// 상세 학습 분석 및 대시보드 데이터
+// ============================================
+
+/**
+ * 학생 프로필 데이터
+ */
+export interface StudentProfile {
+  id: string;
+  name: string;
+  grade: Grade;
+  gradeNumber: number;
+  semester: 1 | 2;
+  email: string;
+  joinedAt: Date;
+  avatar?: string;
+  targetScore: number;
+  studyGoal: string;
+}
+
+export const mockStudentProfile: StudentProfile = {
+  id: 'student-001',
+  name: '김민수',
+  grade: '중2',
+  gradeNumber: 2,
+  semester: 1,
+  email: 'minsoo.kim@student.example.com',
+  joinedAt: new Date('2024-09-01'),
+  targetScore: 90,
+  studyGoal: '중학교 2학년 1학기 과정 완벽 마스터'
+};
+
+/**
+ * 학습 통계 데이터
+ */
+export interface LearningStatistics {
+  totalStudyTime: number; // 분 단위
+  totalQuestions: number;
+  correctAnswers: number;
+  accuracy: number;
+  currentStreak: number; // 연속 학습일
+  maxStreak: number;
+  conceptsMastered: number;
+  totalConcepts: number;
+  weeklyGoal: number; // 목표 정답률
+  dailyStudyMinutes: number;
+  lastStudyDate: Date;
+}
+
+export const mockLearningStatistics: LearningStatistics = {
+  totalStudyTime: 380, // 6시간 20분
+  totalQuestions: 156,
+  correctAnswers: 118,
+  accuracy: 76,
+  currentStreak: 7,
+  maxStreak: 12,
+  conceptsMastered: 15,
+  totalConcepts: 24,
+  weeklyGoal: 85,
+  dailyStudyMinutes: 45,
+  lastStudyDate: new Date()
+};
+
+/**
+ * 주간 학습 활동 데이터
+ */
+export interface WeeklyActivity {
+  date: string; // YYYY-MM-DD
+  questionsAnswered: number;
+  correctAnswers: number;
+  studyMinutes: number;
+  conceptsStudied: string[];
+}
+
+export const mockWeeklyActivities: WeeklyActivity[] = [
+  {
+    date: '2025-01-13',
+    questionsAnswered: 12,
+    correctAnswers: 9,
+    studyMinutes: 35,
+    conceptsStudied: ['이차방정식', '인수분해']
+  },
+  {
+    date: '2025-01-14',
+    questionsAnswered: 18,
+    correctAnswers: 14,
+    studyMinutes: 52,
+    conceptsStudied: ['일차함수', '좌표평면']
+  },
+  {
+    date: '2025-01-15',
+    questionsAnswered: 24,
+    correctAnswers: 19,
+    studyMinutes: 68,
+    conceptsStudied: ['이차함수', '포물선']
+  },
+  {
+    date: '2025-01-16',
+    questionsAnswered: 15,
+    correctAnswers: 11,
+    studyMinutes: 42,
+    conceptsStudied: ['확률', '경우의 수']
+  },
+  {
+    date: '2025-01-17',
+    questionsAnswered: 20,
+    correctAnswers: 17,
+    studyMinutes: 55,
+    conceptsStudied: ['통계', '대푯값']
+  },
+  {
+    date: '2025-01-18',
+    questionsAnswered: 22,
+    correctAnswers: 16,
+    studyMinutes: 48,
+    conceptsStudied: ['삼각비', '피타고라스']
+  },
+  {
+    date: '2025-01-19',
+    questionsAnswered: 19,
+    correctAnswers: 15,
+    studyMinutes: 51,
+    conceptsStudied: ['도형의 성질', '원']
+  }
+];
+
+/**
+ * 개념별 숙련도 데이터
+ */
+export interface ConceptMastery {
+  conceptName: string;
+  category: string;
+  totalQuestions: number;
+  correctAnswers: number;
+  accuracy: number;
+  masteryLevel: 'beginner' | 'intermediate' | 'advanced' | 'master';
+  lastStudiedAt: Date;
+  weakPoints: string[];
+  recommendedActions: string[];
+}
+
+export const mockConceptMasteryList: ConceptMastery[] = [
+  {
+    conceptName: '이차방정식',
+    category: '대수',
+    totalQuestions: 28,
+    correctAnswers: 24,
+    accuracy: 86,
+    masteryLevel: 'advanced',
+    lastStudiedAt: new Date('2025-01-19'),
+    weakPoints: ['근의 공식 응용', '판별식 활용'],
+    recommendedActions: ['심화 문제 풀이', '응용 문제 연습']
+  },
+  {
+    conceptName: '일차함수',
+    category: '함수',
+    totalQuestions: 32,
+    correctAnswers: 28,
+    accuracy: 88,
+    masteryLevel: 'advanced',
+    lastStudiedAt: new Date('2025-01-18'),
+    weakPoints: ['기울기와 절편 관계'],
+    recommendedActions: ['그래프 그리기 연습']
+  },
+  {
+    conceptName: '이차함수',
+    category: '함수',
+    totalQuestions: 24,
+    correctAnswers: 16,
+    accuracy: 67,
+    masteryLevel: 'intermediate',
+    lastStudiedAt: new Date('2025-01-17'),
+    weakPoints: ['꼭짓점 구하기', '대칭축 이해', '평행이동'],
+    recommendedActions: ['기본 개념 복습', '유형별 문제 풀이', '개념 정리 노트']
+  },
+  {
+    conceptName: '확률',
+    category: '확률과 통계',
+    totalQuestions: 18,
+    correctAnswers: 12,
+    accuracy: 67,
+    masteryLevel: 'intermediate',
+    lastStudiedAt: new Date('2025-01-16'),
+    weakPoints: ['조건부 확률', '독립사건'],
+    recommendedActions: ['기본 개념 복습', '예제 문제 반복']
+  },
+  {
+    conceptName: '삼각비',
+    category: '도형과 측정',
+    totalQuestions: 16,
+    correctAnswers: 10,
+    accuracy: 63,
+    masteryLevel: 'intermediate',
+    lastStudiedAt: new Date('2025-01-15'),
+    weakPoints: ['sin, cos, tan 활용', '삼각비의 표'],
+    recommendedActions: ['기초 개념 학습', '공식 암기', '연습 문제']
+  },
+  {
+    conceptName: '피타고라스 정리',
+    category: '도형과 측정',
+    totalQuestions: 20,
+    correctAnswers: 18,
+    accuracy: 90,
+    masteryLevel: 'master',
+    lastStudiedAt: new Date('2025-01-14'),
+    weakPoints: [],
+    recommendedActions: ['심화 문제 도전']
+  },
+  {
+    conceptName: '통계',
+    category: '확률과 통계',
+    totalQuestions: 14,
+    correctAnswers: 11,
+    accuracy: 79,
+    masteryLevel: 'advanced',
+    lastStudiedAt: new Date('2025-01-13'),
+    weakPoints: ['산포도 개념'],
+    recommendedActions: ['응용 문제 연습']
+  },
+  {
+    conceptName: '원의 성질',
+    category: '도형',
+    totalQuestions: 12,
+    correctAnswers: 7,
+    accuracy: 58,
+    masteryLevel: 'beginner',
+    lastStudiedAt: new Date('2025-01-12'),
+    weakPoints: ['원주각과 중심각', '접선의 성질', '현의 성질'],
+    recommendedActions: ['기초부터 다시 학습', '개념 이해 집중', '기본 예제']
+  }
+];
+
+/**
+ * 학습 이력 데이터
+ */
+export interface StudyHistory {
+  id: string;
+  date: Date;
+  type: 'quiz' | 'tutor' | 'review';
+  title: string;
+  description: string;
+  duration: number; // 분
+  questionsCount?: number;
+  accuracy?: number;
+  concepts: string[];
+  completed: boolean;
+}
+
+export const mockStudyHistory: StudyHistory[] = [
+  {
+    id: 'study-019',
+    date: new Date('2025-01-19T15:30:00'),
+    type: 'quiz',
+    title: '도형의 성질 평가',
+    description: '원과 다각형의 성질 종합 문제',
+    duration: 51,
+    questionsCount: 19,
+    accuracy: 79,
+    concepts: ['도형의 성질', '원'],
+    completed: true
+  },
+  {
+    id: 'study-018',
+    date: new Date('2025-01-18T16:15:00'),
+    type: 'tutor',
+    title: 'AI 튜터 학습',
+    description: '삼각비 개념 질문 및 설명',
+    duration: 28,
+    concepts: ['삼각비', '피타고라스'],
+    completed: true
+  },
+  {
+    id: 'study-017',
+    date: new Date('2025-01-18T14:20:00'),
+    type: 'quiz',
+    title: '삼각비와 피타고라스 정리',
+    description: '직각삼각형 문제 풀이',
+    duration: 48,
+    questionsCount: 22,
+    accuracy: 73,
+    concepts: ['삼각비', '피타고라스'],
+    completed: true
+  },
+  {
+    id: 'study-016',
+    date: new Date('2025-01-17T15:45:00'),
+    type: 'quiz',
+    title: '확률과 통계 종합',
+    description: '대푯값과 확률 문제',
+    duration: 55,
+    questionsCount: 20,
+    accuracy: 85,
+    concepts: ['통계', '대푯값'],
+    completed: true
+  },
+  {
+    id: 'study-015',
+    date: new Date('2025-01-16T14:00:00'),
+    type: 'review',
+    title: '확률 개념 복습',
+    description: '틀린 문제 재학습',
+    duration: 35,
+    concepts: ['확률', '경우의 수'],
+    completed: true
+  },
+  {
+    id: 'study-014',
+    date: new Date('2025-01-16T10:30:00'),
+    type: 'quiz',
+    title: '확률 기초 평가',
+    description: '경우의 수와 확률 기본 문제',
+    duration: 42,
+    questionsCount: 15,
+    accuracy: 67,
+    concepts: ['확률', '경우의 수'],
+    completed: true
+  },
+  {
+    id: 'study-013',
+    date: new Date('2025-01-15T16:20:00'),
+    type: 'quiz',
+    title: '이차함수 심화',
+    description: '이차함수의 그래프와 응용',
+    duration: 68,
+    questionsCount: 24,
+    accuracy: 79,
+    concepts: ['이차함수', '포물선'],
+    completed: true
+  },
+  {
+    id: 'study-012',
+    date: new Date('2025-01-14T15:10:00'),
+    type: 'tutor',
+    title: 'AI 튜터 학습',
+    description: '이차함수 꼭짓점 개념 질문',
+    duration: 22,
+    concepts: ['이차함수'],
+    completed: true
+  }
+];
+
+/**
+ * 성취도 뱃지 데이터
+ */
+export interface Achievement {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  category: 'study' | 'accuracy' | 'streak' | 'mastery';
+  earnedAt?: Date;
+  progress?: number; // 0-100
+  requirement: string;
+  isEarned: boolean;
+}
+
+export const mockAchievements: Achievement[] = [
+  {
+    id: 'ach-001',
+    title: '첫 걸음',
+    description: '첫 퀴즈 완료',
+    icon: '🎯',
+    category: 'study',
+    earnedAt: new Date('2024-09-05'),
+    requirement: '퀴즈 1회 완료',
+    isEarned: true
+  },
+  {
+    id: 'ach-002',
+    title: '일주일 챌린지',
+    description: '7일 연속 학습',
+    icon: '🔥',
+    category: 'streak',
+    earnedAt: new Date('2025-01-19'),
+    requirement: '7일 연속 학습',
+    isEarned: true
+  },
+  {
+    id: 'ach-003',
+    title: '정확도 마스터',
+    description: '정답률 90% 이상 달성',
+    icon: '🎯',
+    category: 'accuracy',
+    progress: 84,
+    requirement: '정답률 90% 이상',
+    isEarned: false
+  },
+  {
+    id: 'ach-004',
+    title: '백문제 달성',
+    description: '총 100문제 풀이',
+    icon: '💯',
+    category: 'study',
+    earnedAt: new Date('2025-01-15'),
+    requirement: '100문제 풀이',
+    isEarned: true
+  },
+  {
+    id: 'ach-005',
+    title: '개념 정복자',
+    description: '10개 개념 마스터',
+    icon: '📚',
+    category: 'mastery',
+    earnedAt: new Date('2025-01-12'),
+    requirement: '10개 개념 마스터',
+    isEarned: true
+  },
+  {
+    id: 'ach-006',
+    title: '한 달 챌린지',
+    description: '30일 연속 학습',
+    icon: '🏆',
+    category: 'streak',
+    progress: 23,
+    requirement: '30일 연속 학습',
+    isEarned: false
+  },
+  {
+    id: 'ach-007',
+    title: '완벽주의자',
+    description: '5회 연속 100점',
+    icon: '⭐',
+    category: 'accuracy',
+    progress: 40,
+    requirement: '5회 연속 100점',
+    isEarned: false
+  },
+  {
+    id: 'ach-008',
+    title: '마라톤 러너',
+    description: '총 500문제 풀이',
+    icon: '🏃',
+    category: 'study',
+    progress: 31,
+    requirement: '500문제 풀이',
+    isEarned: false
+  }
+];
+
+/**
+ * 추천 학습 경로
+ */
+export interface LearningPath {
+  id: string;
+  title: string;
+  description: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+  estimatedMinutes: number;
+  concepts: string[];
+  prerequisites: string[];
+  progress: number; // 0-100
+  isCompleted: boolean;
+}
+
+export const mockLearningPaths: LearningPath[] = [
+  {
+    id: 'path-001',
+    title: '이차방정식 마스터',
+    description: '이차방정식의 모든 것을 배우고 마스터하세요',
+    difficulty: 'medium',
+    estimatedMinutes: 180,
+    concepts: ['이차방정식', '인수분해', '근의 공식', '판별식'],
+    prerequisites: ['일차방정식', '다항식'],
+    progress: 85,
+    isCompleted: false
+  },
+  {
+    id: 'path-002',
+    title: '함수의 이해',
+    description: '일차함수와 이차함수 완벽 정복',
+    difficulty: 'medium',
+    estimatedMinutes: 240,
+    concepts: ['일차함수', '이차함수', '그래프', '좌표평면'],
+    prerequisites: ['정수와 유리수', '식의 계산'],
+    progress: 65,
+    isCompleted: false
+  },
+  {
+    id: 'path-003',
+    title: '확률과 통계 기초',
+    description: '확률과 통계의 기본 개념 학습',
+    difficulty: 'easy',
+    estimatedMinutes: 150,
+    concepts: ['확률', '경우의 수', '통계', '대푯값'],
+    prerequisites: [],
+    progress: 100,
+    isCompleted: true
+  },
+  {
+    id: 'path-004',
+    title: '도형의 성질',
+    description: '삼각형, 사각형, 원의 성질 이해',
+    difficulty: 'medium',
+    estimatedMinutes: 200,
+    concepts: ['삼각형', '사각형', '원', '피타고라스'],
+    prerequisites: ['기본 도형'],
+    progress: 42,
+    isCompleted: false
+  },
+  {
+    id: 'path-005',
+    title: '삼각비 정복',
+    description: '삼각비의 정의와 활용',
+    difficulty: 'hard',
+    estimatedMinutes: 220,
+    concepts: ['삼각비', 'sin', 'cos', 'tan'],
+    prerequisites: ['피타고라스 정리', '직각삼각형'],
+    progress: 18,
+    isCompleted: false
+  }
+];
+
+/**
+ * 최근 알림 데이터
+ */
+export interface Notification {
+  id: string;
+  type: 'achievement' | 'reminder' | 'suggestion' | 'update';
+  title: string;
+  message: string;
+  timestamp: Date;
+  isRead: boolean;
+  actionUrl?: string;
+  icon: string;
+}
+
+export const mockNotifications: Notification[] = [
+  {
+    id: 'notif-001',
+    type: 'achievement',
+    title: '새로운 뱃지 획득!',
+    message: '"일주일 챌린지" 뱃지를 획득했습니다. 7일 연속 학습을 달성했어요!',
+    timestamp: new Date('2025-01-19T18:00:00'),
+    isRead: false,
+    icon: '🏆'
+  },
+  {
+    id: 'notif-002',
+    type: 'suggestion',
+    title: '학습 추천',
+    message: '이차함수 개념을 복습하면 정답률이 더 높아질 것 같아요.',
+    timestamp: new Date('2025-01-19T10:00:00'),
+    isRead: false,
+    actionUrl: '/tutor?topic=이차함수',
+    icon: '💡'
+  },
+  {
+    id: 'notif-003',
+    type: 'reminder',
+    title: '오늘의 학습 목표',
+    message: '오늘 45분 학습 목표까지 15분 남았어요!',
+    timestamp: new Date('2025-01-19T16:30:00'),
+    isRead: true,
+    icon: '⏰'
+  },
+  {
+    id: 'notif-004',
+    type: 'update',
+    title: '주간 리포트 준비 완료',
+    message: '이번 주 학습 성과를 확인해보세요. 지난주보다 정답률이 8% 상승했어요!',
+    timestamp: new Date('2025-01-18T09:00:00'),
+    isRead: true,
+    actionUrl: '/dashboard',
+    icon: '📊'
   }
 ];

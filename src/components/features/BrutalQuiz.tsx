@@ -3,13 +3,14 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Button, Modal } from '@/components/ui';
+import { Button, Modal, LoadingSpinner } from '@/components/ui';
 import { AnimatedQuizTimer } from './AnimatedQuizTimer';
-import { QuizQuestion } from '@/lib/mockData';
+import { QuizQuestion, GuestSession } from '@/lib/mockData';
 import { Grade, storage, processSvgImage, UserAnswer, convertQuizResultsToBlobData, logBlobData } from '@/lib/utils';
 import { generateQuestions } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { transformQuizDataForBackend, sendQuizDataToBackend } from '@/lib/backendUtils';
+import { useMinimumLoadingTime } from '@/hooks/useMinimumLoadingTime';
 
 interface BrutalQuizProps {
   sessionId: string;
@@ -169,11 +170,14 @@ export function BrutalQuiz({ sessionId }: BrutalQuizProps) {
   const [questionTimes, setQuestionTimes] = useState<number[]>([]);
   const [answerTimestamps, setAnswerTimestamps] = useState<Date[]>([]);
 
+  // 부드러운 로딩 전환을 위한 최소 로딩 시간 적용 (800ms)
+  const isSmoothLoading = useMinimumLoadingTime(isQuestionsLoading, 800);
+
   // Load session and questions
   useEffect(() => {
     const loadQuestions = async () => {
       try {
-        const session = storage.get('guestSession');
+        const session = storage.get<GuestSession>('guestSession');
         if (!session || session.id !== sessionId) {
           router.push('/try');
           return;
@@ -186,9 +190,9 @@ export function BrutalQuiz({ sessionId }: BrutalQuizProps) {
         setQuestions(questions);
 
         // Load existing state
-        const savedAnswers = storage.get('quizAnswers');
-        const savedStreak = storage.get('quizStreak') || 0;
-        const savedHearts = storage.get('quizHearts') || 5;
+        const savedAnswers = storage.get<number[]>('quizAnswers');
+        const savedStreak = storage.get<number>('quizStreak') || 0;
+        const savedHearts = storage.get<number>('quizHearts') || 5;
 
         if (savedAnswers) {
           setAnswers(savedAnswers);
@@ -231,44 +235,132 @@ export function BrutalQuiz({ sessionId }: BrutalQuizProps) {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [showFeedback]);
 
-  // 로딩 상태 표시
-  if (isQuestionsLoading) {
+  // 부드러운 로딩 상태 표시 - 최소 시간 보장 및 exit 애니메이션
+  if (isSmoothLoading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center space-y-6">
-          <div className="w-24 h-24 mx-auto bg-[#FF90E8] border-4 border-black
-                         flex items-center justify-center
-                         shadow-[8px_8px_0px_0px_#000] rotate-12 animate-bounce">
-            <span className="text-4xl">💥</span>
-          </div>
-          <div className="space-y-2">
-            <p className="text-2xl font-black text-black uppercase">브루탈 퀴즈 생성 중...</p>
-            <p className="text-lg text-black font-bold">AI가 당신만을 위한 문제를 만들고 있어요! 🚀</p>
-          </div>
-        </div>
-      </div>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key="loading"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, scale: 0.98 }}
+          transition={{
+            opacity: { duration: 0.3 },
+            scale: { duration: 0.5, ease: [0.4, 0, 0.2, 1] }
+          }}
+          className="min-h-screen bg-bg flex items-center justify-center"
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15, scale: 0.95 }}
+            transition={{
+              duration: 0.5,
+              ease: [0.4, 0, 0.2, 1]
+            }}
+            className="text-center space-y-8"
+          >
+            {/* Modern animated loader */}
+            <LoadingSpinner size="xl" variant="bounce" />
+
+            <div className="space-y-3">
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ delay: 0.1, duration: 0.3 }}
+                className="text-3xl font-black text-ink uppercase"
+              >
+                문제 생성 중...
+              </motion.p>
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ delay: 0.2, duration: 0.3 }}
+                className="text-lg text-text-secondary font-medium max-w-md mx-auto"
+              >
+                AI가 당신만을 위한 {grade} 수학 문제를 만들고 있어요! 🚀
+              </motion.p>
+            </div>
+
+            {/* Progress indicator */}
+            <div className="flex justify-center space-x-2">
+              {[0, 1, 2].map((i) => (
+                <motion.div
+                  key={i}
+                  className="w-3 h-3 bg-accent border-2 border-ink rounded-full"
+                  animate={{
+                    y: ['0%', '-50%', '0%'],
+                    scale: [1, 1.2, 1],
+                  }}
+                  transition={{
+                    duration: 0.6,
+                    repeat: Infinity,
+                    delay: i * 0.15,
+                    ease: 'easeInOut',
+                  }}
+                />
+              ))}
+            </div>
+          </motion.div>
+        </motion.div>
+      </AnimatePresence>
     );
   }
 
-  // 에러 상태 표시
+  // 에러 상태 표시 - 애니메이션 추가
   if (questionsError) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center max-w-md mx-auto p-6">
-          <div className="text-8xl mb-6">😱</div>
-          <h2 className="text-4xl font-black text-red-500 mb-4 uppercase">문제 로딩 실패!</h2>
-          <p className="text-lg text-black font-bold mb-8">
-            {questionsError}
-          </p>
-          <Button
-            onClick={() => router.push('/try')}
-            variant="primary"
-            size="lg"
-            className="font-black uppercase"
+      <div className="min-h-screen bg-bg flex items-center justify-center p-6">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.4, ease: 'easeOut' }}
+          className="text-center max-w-md"
+        >
+          <motion.div
+            initial={{ scale: 0, rotate: -180 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
+            className="text-8xl mb-6"
           >
-            다시 시도하기 💪
-          </Button>
-        </div>
+            😱
+          </motion.div>
+
+          <motion.h2
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.3 }}
+            className="text-4xl font-black text-ink mb-4 uppercase"
+          >
+            문제 로딩 실패!
+          </motion.h2>
+
+          <motion.p
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.4 }}
+            className="text-lg text-text-secondary font-bold mb-8"
+          >
+            {questionsError}
+          </motion.p>
+
+          <motion.div
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.5 }}
+          >
+            <Button
+              onClick={() => router.push('/try')}
+              variant="primary"
+              size="lg"
+              className="font-black uppercase"
+            >
+              다시 시도하기 💪
+            </Button>
+          </motion.div>
+        </motion.div>
       </div>
     );
   }
@@ -357,7 +449,7 @@ export function BrutalQuiz({ sessionId }: BrutalQuizProps) {
       setIsLoading(true);
 
       setTimeout(async () => {
-        const session = storage.get('guestSession');
+        const session = storage.get<GuestSession>('guestSession');
         if (session) {
           session.answers = answers;
           session.completed = true;

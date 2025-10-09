@@ -110,13 +110,13 @@ export function QuizTimer({
             'font-medium transition-colors duration-300',
             isRunning 
               ? (isCritical ? 'text-red-600' : isWarning ? 'text-orange-600' : 'text-ink')
-              : 'text-ink opacity-60'
+              : 'text-text-tertiary'
           )}>
             {isRunning ? (
               isCritical ? '🚨 급해요!' : isWarning ? '⚠️ 서둘러요!' : '⏱️ 진행 중'
             ) : timeLeft === 0 ? '⏰ 시간 종료' : '⏸️ 대기 중'}
           </span>
-          <span className="text-ink opacity-60 text-[11px] md:text-[12px]">
+          <span className="text-text-tertiary text-[11px] md:text-[12px]">
             총 {duration}초
           </span>
         </div>

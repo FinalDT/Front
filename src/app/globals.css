@@ -26,10 +26,15 @@
   --color-accent-dark: #E066D1; /* 진한 핑크 */
   --color-soft: #C7F2E3;        /* 원래 민트색 유지 (부드러운 요소) */
   --color-soft-light: #E5F9F3;  /* 연한 민트색 */
-  --color-success: #00FF00;     /* 네온 그린 */
-  --color-warning: #FFFF00;     /* 네온 옐로우 */
+  --color-success: #00CC00;     /* 그린 (WCAG AA 개선) */
+  --color-warning: #FFD700;     /* 골드 (WCAG AA 개선) */
   --color-error: #FF0000;       /* 순수 빨강 */
   --color-info: #0066FF;        /* 전기 블루 */
+
+  /* === ACCESSIBILITY COLORS (WCAG AA 준수) === */
+  --color-text-secondary: #4A4A4A;  /* opacity-70 대체 (대비율 9.4:1) */
+  --color-text-tertiary: #666666;   /* opacity-60 대체 (대비율 5.7:1) */
+  --color-text-muted: #737373;      /* opacity-50 대체 (대비율 4.6:1) */
   
   /* === TYPOGRAPHY === */
   --brutal-font-primary: "Arial Black", "Helvetica Neue", sans-serif;
@@ -97,10 +102,13 @@
   --color-accent-dark: #E066D1; /* 진한 핑크 */
   --color-soft: #C7F2E3;        /* 원래 민트색 */
   --color-soft-light: #E5F9F3;  /* 연한 민트색 */
-  --color-success: #00FF00;     /* 네온 그린 */
-  --color-warning: #FFFF00;     /* 네온 옐로우 */
+  --color-success: #00CC00;     /* 그린 (WCAG AA 개선) */
+  --color-warning: #FFD700;     /* 골드 (WCAG AA 개선) */
   --color-error: #FF0000;       /* 순수 빨강 */
   --color-info: #0066FF;        /* 전기 블루 */
+  --color-text-secondary: #4A4A4A;  /* opacity-70 대체 */
+  --color-text-tertiary: #666666;   /* opacity-60 대체 */
+  --color-text-muted: #737373;      /* opacity-50 대체 */
 
   /* Spacing Scale (8pt grid) */
   --spacing-1: 4px;

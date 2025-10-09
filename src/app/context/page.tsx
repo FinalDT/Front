@@ -66,7 +66,7 @@ export default function ContextPage() {
           <h2 className="text-[24px] font-bold text-ink mb-4">
             학습기록을 불러올 수 없습니다
           </h2>
-          <p className="text-[16px] text-ink opacity-70 mb-8">
+          <p className="text-[16px] text-text-secondary mb-8">
             사전평가를 먼저 완료해주세요.
           </p>
           <Button onClick={() => router.push('/try')}>
@@ -122,7 +122,7 @@ export default function ContextPage() {
               <h1 className="text-[32px] md:text-[48px] font-bold text-ink">
                 개인화 학습기록
               </h1>
-              <p className="text-[16px] text-ink opacity-70">
+              <p className="text-[16px] text-text-secondary">
                 최근 6문항 기반 학습 분석
               </p>
             </div>
@@ -134,25 +134,25 @@ export default function ContextPage() {
               <div className="text-[20px] font-bold text-ink">
                 {context.recentQuestions.length}
               </div>
-              <div className="text-[12px] text-ink opacity-70">총 문항</div>
+              <div className="text-[12px] text-text-secondary">총 문항</div>
             </div>
             <div className="text-center p-4 border-[3px] border-ink bg-bg">
               <div className="text-[20px] font-bold text-accent">
                 {contextJson.meta.accuracy}%
               </div>
-              <div className="text-[12px] text-ink opacity-70">정답률</div>
+              <div className="text-[12px] text-text-secondary">정답률</div>
             </div>
             <div className="text-center p-4 border-[3px] border-ink bg-bg">
               <div className="text-[20px] font-bold text-ink">
                 {contextJson.analysis.strongConcepts.length}
               </div>
-              <div className="text-[12px] text-ink opacity-70">강한 개념</div>
+              <div className="text-[12px] text-text-secondary">강한 개념</div>
             </div>
             <div className="text-center p-4 border-[3px] border-ink bg-bg">
               <div className="text-[20px] font-bold text-ink">
                 {contextJson.analysis.weakConcepts.length}
               </div>
-              <div className="text-[12px] text-ink opacity-70">약한 개념</div>
+              <div className="text-[12px] text-text-secondary">약한 개념</div>
             </div>
           </div>
         </div>
@@ -202,7 +202,7 @@ export default function ContextPage() {
                           #{index + 1}
                         </span>
                       </div>
-                      <span className="text-[10px] text-ink opacity-60">
+                      <span className="text-[10px] text-text-tertiary">
                         {new Date(question.timestamp).toLocaleDateString()}
                       </span>
                     </div>
@@ -213,7 +213,7 @@ export default function ContextPage() {
                         {question.concept}
                       </div>
                       {selectedQuestion === question.id && (
-                        <div className="text-[12px] text-ink opacity-70 pt-2 border-t-[2px] border-ink">
+                        <div className="text-[12px] text-text-secondary pt-2 border-t-[2px] border-ink">
                           {question.question}
                         </div>
                       )}
@@ -227,7 +227,7 @@ export default function ContextPage() {
                       >
                         {question.isCorrect ? '정답' : '오답'}
                       </Badge>
-                      <span className="text-[10px] text-ink opacity-60">
+                      <span className="text-[10px] text-text-tertiary">
                         {new Date(question.timestamp).toLocaleTimeString()}
                       </span>
                     </div>
@@ -236,7 +236,7 @@ export default function ContextPage() {
               ))}
             </div>
 
-            <div className="text-center text-[12px] text-ink opacity-60">
+            <div className="text-center text-[12px] text-text-tertiary">
               클릭하면 문제 내용을 확인할 수 있습니다
             </div>
           </div>
@@ -250,7 +250,7 @@ export default function ContextPage() {
               <div className="space-y-4 h-full flex flex-col">
                 <div className="space-y-3">
                   <h3 className="text-[18px] font-bold text-ink">튜터에게 전달</h3>
-                  <p className="text-[14px] text-ink opacity-70">
+                  <p className="text-[14px] text-text-secondary">
                     현재 학습기록을 AI 튜터에게 전달하여 개인화된 학습 도움을 받으세요.
                   </p>
                 </div>
@@ -303,7 +303,7 @@ export default function ContextPage() {
                     </div>
                   ))}
                   {contextJson.analysis.strongConcepts.length === 0 && (
-                    <div className="text-[14px] text-ink opacity-60 text-center py-4">
+                    <div className="text-[14px] text-text-tertiary text-center py-4">
                       아직 충분한 데이터가 없습니다
                     </div>
                   )}
@@ -329,7 +329,7 @@ export default function ContextPage() {
                     </div>
                   ))}
                   {contextJson.analysis.weakConcepts.length === 0 && (
-                    <div className="text-[14px] text-ink opacity-60 text-center py-4">
+                    <div className="text-[14px] text-text-tertiary text-center py-4">
                       모든 문제를 정답으로 맞혔습니다! 🎉
                     </div>
                   )}

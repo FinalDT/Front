@@ -88,7 +88,7 @@ export function ChatBubble({ message, isStreaming = false, onActionClick }: Chat
           {/* Timestamp */}
           <div
             className={cn(
-              'text-[10px] text-ink opacity-60 mt-2',
+              'text-[10px] text-text-tertiary mt-2',
               isUser ? 'text-right' : 'text-left'
             )}
           >
@@ -197,19 +197,19 @@ export function ChatBubble({ message, isStreaming = false, onActionClick }: Chat
           <div className="flex md:hidden space-x-2 mt-1">
             <button
               onClick={handleCopy}
-              className="text-[10px] text-ink opacity-60 hover:opacity-100 underline"
+              className="text-[10px] text-text-tertiary hover:opacity-100 underline"
             >
               복사
             </button>
             <button
               onClick={handleBookmark}
-              className="text-[10px] text-ink opacity-60 hover:opacity-100 underline"
+              className="text-[10px] text-text-tertiary hover:opacity-100 underline"
             >
               북마크
             </button>
             <button
               onClick={handleReport}
-              className="text-[10px] text-ink opacity-60 hover:opacity-100 underline"
+              className="text-[10px] text-text-tertiary hover:opacity-100 underline"
             >
               신고
             </button>

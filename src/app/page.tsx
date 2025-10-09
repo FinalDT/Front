@@ -32,7 +32,7 @@ export default function Home() {
               <div className="lg:col-span-8 space-y-8">
                 {/* Hero Badge */}
                 <div className="inline-flex items-center space-x-2 brutal-badge bg-accent text-ink">
-                  <span className="text-sm">🎯</span>
+                  <span className="text-sm" aria-hidden="true">🎯</span>
                   <span className="font-bold text-sm">개인화 학습 플랫폼</span>
                 </div>
                 
@@ -42,8 +42,8 @@ export default function Home() {
                     정직한 <span className="text-accent underline decoration-[4px] underline-offset-8">튜터</span>,<br />
                     지금 내 수준 확인
                   </h1>
-                  <p className="text-[18px] md:text-[20px] leading-[28px] md:leading-[32px] text-ink/80 max-w-2xl font-medium">
-                    🚀 개인화된 학습 컨텍스트를 기반으로 <strong className="text-ink">정확한 피드백</strong>을 받아보세요. 
+                  <p className="text-[18px] md:text-[20px] leading-[28px] md:leading-[32px] text-text-secondary max-w-2xl font-medium">
+                    <span aria-hidden="true">🚀</span> 개인화된 학습 컨텍스트를 기반으로 <strong className="text-ink">정확한 피드백</strong>을 받아보세요.
                     5분 사전평가로 시작하는 스마트한 학습 여정!
                   </p>
                 </div>
@@ -54,19 +54,19 @@ export default function Home() {
                 {/* Key Features Pills */}
                 <div className="flex flex-wrap gap-3 pt-4">
                   <div className="brutal-badge bg-soft">
-                    <span className="text-xs">⚡</span>
+                    <span className="text-xs" aria-hidden="true">⚡</span>
                     <span className="ml-1">5분 평가</span>
                   </div>
                   <div className="brutal-badge bg-soft">
-                    <span className="text-xs">🎯</span>
+                    <span className="text-xs" aria-hidden="true">🎯</span>
                     <span className="ml-1">개인화 학습</span>
                   </div>
                   <div className="brutal-badge bg-soft">
-                    <span className="text-xs">💬</span>
+                    <span className="text-xs" aria-hidden="true">💬</span>
                     <span className="ml-1">AI 튜터</span>
                   </div>
                   <div className="brutal-badge bg-soft">
-                    <span className="text-xs">📊</span>
+                    <span className="text-xs" aria-hidden="true">📊</span>
                     <span className="ml-1">정직한 피드백</span>
                   </div>
                 </div>
@@ -88,15 +88,15 @@ export default function Home() {
                   </div>
                   
                   {/* Floating Elements */}
-                  <div className="absolute -top-6 -right-6 w-20 h-20 brutal-card bg-soft-light transform -rotate-12 hover:rotate-0 transition-transform duration-300 rounded-3xl">
+                  <div className="absolute -top-6 -right-6 w-20 h-20 brutal-card bg-soft-light transform -rotate-12 hover:rotate-0 transition-transform duration-300 rounded-3xl" aria-hidden="true">
                     <div className="flex items-center justify-center h-full text-[28px]">📚</div>
                   </div>
-                  
-                  <div className="absolute -bottom-6 -left-6 w-16 h-16 brutal-card bg-soft-light transform rotate-12 hover:rotate-0 transition-transform duration-300 rounded-3xl">
+
+                  <div className="absolute -bottom-6 -left-6 w-16 h-16 brutal-card bg-soft-light transform rotate-12 hover:rotate-0 transition-transform duration-300 rounded-3xl" aria-hidden="true">
                     <div className="flex items-center justify-center h-full text-[20px]">✨</div>
                   </div>
-                  
-                  <div className="absolute top-8 -left-8 w-12 h-12 brutal-card bg-soft-light transform -rotate-45 hover:rotate-0 transition-transform duration-300 rounded-2xl">
+
+                  <div className="absolute top-8 -left-8 w-12 h-12 brutal-card bg-soft-light transform -rotate-45 hover:rotate-0 transition-transform duration-300 rounded-2xl" aria-hidden="true">
                     <div className="flex items-center justify-center h-full text-[16px]">💡</div>
                   </div>
                   
@@ -133,7 +133,7 @@ export default function Home() {
             <h2 className="text-[40px] md:text-[56px] font-[800] text-ink mb-6 leading-tight">
               왜 우리 <span className="text-accent">튜터</span>인가요?
             </h2>
-            <p className="text-[18px] md:text-[20px] text-ink/70 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-[18px] md:text-[20px] text-text-secondary max-w-2xl mx-auto leading-relaxed">
               개인화된 학습 경험을 제공하는 혁신적인 기능들을 만나보세요
             </p>
           </div>
@@ -146,7 +146,7 @@ export default function Home() {
                 🎯
               </div>
               <h3 className="text-[24px] font-bold text-ink mb-4">개인화 컨텍스트</h3>
-              <p className="text-[16px] text-ink/70 leading-relaxed mb-6">
+              <p className="text-[16px] text-text-secondary leading-relaxed mb-6">
                 최근 6문항 분석으로 정확한 학습 상태를 파악하고 맞춤형 학습 경로를 제공합니다.
               </p>
               <div className="flex flex-wrap gap-2 justify-center">
@@ -161,7 +161,7 @@ export default function Home() {
                 💬
               </div>
               <h3 className="text-[24px] font-bold text-ink mb-4">AI 튜터 대화</h3>
-              <p className="text-[16px] text-ink/70 leading-relaxed mb-6">
+              <p className="text-[16px] text-text-secondary leading-relaxed mb-6">
                 자연스러운 대화를 통해 개념을 쉽게 이해하고 궁금한 점을 바로 해결하세요.
               </p>
               <div className="flex flex-wrap gap-2 justify-center">
@@ -176,7 +176,7 @@ export default function Home() {
                 📊
               </div>
               <h3 className="text-[24px] font-bold text-ink mb-4">정직한 피드백</h3>
-              <p className="text-[16px] text-ink/70 leading-relaxed mb-6">
+              <p className="text-[16px] text-text-secondary leading-relaxed mb-6">
                 솔직하고 구체적인 피드백으로 현실적인 학습 목표와 방향을 제시합니다.
               </p>
               <div className="flex flex-wrap gap-2 justify-center">
@@ -191,19 +191,19 @@ export default function Home() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
               <div className="space-y-2">
                 <div className="text-[32px] md:text-[40px] font-[800] text-accent">98%</div>
-                <div className="text-[14px] font-medium text-ink/70">학습 만족도</div>
+                <div className="text-[14px] font-medium text-text-secondary">학습 만족도</div>
               </div>
               <div className="space-y-2">
                 <div className="text-[32px] md:text-[40px] font-[800] text-accent">5분</div>
-                <div className="text-[14px] font-medium text-ink/70">평가 시간</div>
+                <div className="text-[14px] font-medium text-text-secondary">평가 시간</div>
               </div>
               <div className="space-y-2">
                 <div className="text-[32px] md:text-[40px] font-[800] text-accent">24/7</div>
-                <div className="text-[14px] font-medium text-ink/70">튜터 이용</div>
+                <div className="text-[14px] font-medium text-text-secondary">튜터 이용</div>
               </div>
               <div className="space-y-2">
                 <div className="text-[32px] md:text-[40px] font-[800] text-accent">1000+</div>
-                <div className="text-[14px] font-medium text-ink/70">학습자</div>
+                <div className="text-[14px] font-medium text-text-secondary">학습자</div>
               </div>
             </div>
           </div>
@@ -222,7 +222,7 @@ export default function Home() {
             <h2 className="text-[40px] md:text-[56px] font-[800] text-ink mb-6 leading-tight">
               학습자들의 <span className="text-accent">진짜 이야기</span>
             </h2>
-            <p className="text-[18px] md:text-[20px] text-ink/70 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-[18px] md:text-[20px] text-text-secondary max-w-2xl mx-auto leading-relaxed">
               실제 학습자들이 경험한 변화와 성장을 들어보세요
             </p>
           </div>
@@ -293,7 +293,7 @@ export default function Home() {
                     <div className="text-[14px] font-bold text-ink">
                       {testimonial.name}
                     </div>
-                    <div className="text-[12px] text-ink/70 font-medium">
+                    <div className="text-[12px] text-text-secondary font-medium">
                       {testimonial.grade} 학습자
                     </div>
                   </div>
@@ -305,19 +305,19 @@ export default function Home() {
           {/* Trust Indicators */}
           <div className="mt-16 pt-12 border-t-[3px] border-ink/20">
             <div className="flex flex-wrap justify-center items-center gap-8">
-              <div className="flex items-center space-x-2 text-ink/60">
+              <div className="flex items-center space-x-2 text-text-tertiary">
                 <span className="text-[20px]">🏆</span>
                 <span className="text-[14px] font-medium">교육부 인증</span>
               </div>
-              <div className="flex items-center space-x-2 text-ink/60">
+              <div className="flex items-center space-x-2 text-text-tertiary">
                 <span className="text-[20px]">🔒</span>
                 <span className="text-[14px] font-medium">개인정보 보호</span>
               </div>
-              <div className="flex items-center space-x-2 text-ink/60">
+              <div className="flex items-center space-x-2 text-text-tertiary">
                 <span className="text-[20px]">💯</span>
                 <span className="text-[14px] font-medium">100% 만족 보장</span>
               </div>
-              <div className="flex items-center space-x-2 text-ink/60">
+              <div className="flex items-center space-x-2 text-text-tertiary">
                 <span className="text-[20px]">⚡</span>
                 <span className="text-[14px] font-medium">즉시 시작</span>
               </div>
@@ -350,7 +350,7 @@ export default function Home() {
               <h2 className="text-[48px] md:text-[64px] font-[800] text-ink leading-tight">
                 <span className="text-accent">5분</span>이면 충분해요!
               </h2>
-              <p className="text-[20px] md:text-[24px] text-ink/80 max-w-3xl mx-auto leading-relaxed font-medium">
+              <p className="text-[20px] md:text-[24px] text-text-secondary max-w-3xl mx-auto leading-relaxed font-medium">
                 지금 바로 사전평가를 시작하고 <strong className="text-ink">나만의 학습 여정</strong>을 시작해보세요. 
                 회원가입 없이도 바로 체험할 수 있어요! ✨
               </p>
@@ -361,7 +361,7 @@ export default function Home() {
               <HomeCTA />
               
               {/* Secondary Info */}
-              <div className="flex flex-wrap justify-center items-center gap-6 text-ink/60">
+              <div className="flex flex-wrap justify-center items-center gap-6 text-text-tertiary">
                 <div className="flex items-center space-x-2">
                   <span className="text-[16px]">✅</span>
                   <span className="text-[14px] font-medium">회원가입 불필요</span>
@@ -389,7 +389,7 @@ export default function Home() {
                     1️⃣
                   </div>
                   <h4 className="text-[18px] font-bold text-ink">학년 선택</h4>
-                  <p className="text-[14px] text-ink/70">중1, 중2, 중3 중 선택</p>
+                  <p className="text-[14px] text-text-secondary">중1, 중2, 중3 중 선택</p>
                 </div>
                 
                 <div className="text-center space-y-4">
@@ -397,7 +397,7 @@ export default function Home() {
                     2️⃣
                   </div>
                   <h4 className="text-[18px] font-bold text-ink">5분 평가</h4>
-                  <p className="text-[14px] text-ink/70">간단한 문제 5개 풀이</p>
+                  <p className="text-[14px] text-text-secondary">간단한 문제 5개 풀이</p>
                 </div>
                 
                 <div className="text-center space-y-4">
@@ -405,7 +405,7 @@ export default function Home() {
                     3️⃣
                   </div>
                   <h4 className="text-[18px] font-bold text-ink">맞춤 피드백</h4>
-                  <p className="text-[14px] text-ink/70">AI 튜터와 대화 시작</p>
+                  <p className="text-[14px] text-text-secondary">AI 튜터와 대화 시작</p>
                 </div>
               </div>
             </div>

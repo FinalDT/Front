@@ -5,13 +5,17 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Button, SkeletonCard } from '@/components/ui';
 import { session, storage } from '@/lib/utils';
-import { mockPersonalContext } from '@/lib/mockData';
+import {
+  mockPersonalContext,
+  mockLearningStatistics,
+  mockConceptMasteryList,
+  mockStudyHistory
+} from '@/lib/mockData';
 import { cn } from '@/lib/utils';
 
 export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [userName, setUserName] = useState('');
-  const [hasQuizResults, setHasQuizResults] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
@@ -23,11 +27,8 @@ export default function DashboardPage() {
 
     // Load user data
     const userId = session.getUserId();
-    const userQuizResults = storage.get('userQuizResults');
-    const quizStreak = storage.get('quizStreak') || 0;
 
     setUserName(`수학러버${userId?.slice(-4)}`);
-    setHasQuizResults(!!userQuizResults);
 
     // Update time every minute
     const timer = setInterval(() => setCurrentTime(new Date()), 60000);
@@ -60,45 +61,46 @@ export default function DashboardPage() {
     );
   }
 
-  const recentActivities = [
-    {
-      id: '1',
-      type: 'quiz',
-      title: '사전평가 완료! 🎉',
-      description: '중2 수학 평가 (5문항) • 75% 정답률',
-      timestamp: '2시간 전',
-      icon: '📝',
-      color: 'bg-success/20 border-success'
-    },
-    {
-      id: '2',
-      type: 'tutor',
-      title: 'AI 튜터와 대화',
-      description: '이차방정식 개념 질문 • 3개 답변',
-      timestamp: '3시간 전',
-      icon: '💬',
-      color: 'bg-info/20 border-info'
-    },
-    {
-      id: '3',
-      type: 'context',
-      title: '학습 분석 업데이트',
-      description: '최근 6문항 상세 분석 완료',
-      timestamp: '1일 전',
-      icon: '📊',
-      color: 'bg-warning/20 border-warning'
-    }
-  ];
+  // 최근 학습 기록을 활동 형식으로 변환
+  const recentActivities = mockStudyHistory.slice(0, 3).map((study) => {
+    const typeConfig = {
+      quiz: { icon: '📝', color: 'bg-success/20 border-success' },
+      tutor: { icon: '💬', color: 'bg-info/20 border-info' },
+      review: { icon: '📊', color: 'bg-warning/20 border-warning' }
+    };
+    const config = typeConfig[study.type];
+
+    // 시간 차이 계산
+    const timeDiff = Date.now() - study.date.getTime();
+    const hoursDiff = Math.floor(timeDiff / (1000 * 60 * 60));
+    const daysDiff = Math.floor(hoursDiff / 24);
+    const timestamp = daysDiff > 0 ? `${daysDiff}일 전` : `${hoursDiff}시간 전`;
+
+    return {
+      id: study.id,
+      type: study.type,
+      title: study.title,
+      description: study.questionsCount
+        ? `${study.concepts.join(', ')} • ${study.questionsCount}문항 • ${study.accuracy}% 정답률`
+        : `${study.concepts.join(', ')} • ${study.duration}분`,
+      timestamp,
+      icon: config.icon,
+      color: config.color
+    };
+  });
 
   const learningStats = {
-    totalQuestions: 24,
-    correctAnswers: 18,
-    accuracy: 75,
-    currentStreak: storage.get('quizStreak') || 3,
-    conceptsMastered: 8,
-    studyTime: '2시간 30분',
-    weeklyGoal: 85,
-    weakAreas: ['이차방정식', '함수', '도형']
+    totalQuestions: mockLearningStatistics.totalQuestions,
+    correctAnswers: mockLearningStatistics.correctAnswers,
+    accuracy: mockLearningStatistics.accuracy,
+    currentStreak: mockLearningStatistics.currentStreak,
+    conceptsMastered: mockLearningStatistics.conceptsMastered,
+    studyTime: `${Math.floor(mockLearningStatistics.totalStudyTime / 60)}시간 ${mockLearningStatistics.totalStudyTime % 60}분`,
+    weeklyGoal: mockLearningStatistics.weeklyGoal,
+    weakAreas: mockConceptMasteryList
+      .filter(c => c.masteryLevel === 'beginner' || c.masteryLevel === 'intermediate')
+      .slice(0, 3)
+      .map(c => c.conceptName)
   };
 
   const greeting = () => {
@@ -165,7 +167,7 @@ export default function DashboardPage() {
                 </span>님! 
               </h1>
               
-              <p className="text-[18px] md:text-[20px] text-ink/70 max-w-2xl leading-relaxed font-medium">
+              <p className="text-[18px] md:text-[20px] text-text-secondary max-w-2xl leading-relaxed font-medium">
                 오늘도 즐겁게 학습해보세요! 현재 <strong className="text-ink">정답률 {learningStats.accuracy}%</strong>로 
                 꾸준히 성장하고 있어요. 🚀
               </p>
@@ -206,7 +208,7 @@ export default function DashboardPage() {
               <div className="text-[28px] md:text-[32px] font-bold text-ink mb-1">
                 {learningStats.totalQuestions}
               </div>
-              <div className="text-[12px] font-medium text-ink/70">총 문제 수</div>
+              <div className="text-[12px] font-medium text-text-secondary">총 문제 수</div>
             </div>
 
             {/* Accuracy */}
@@ -217,7 +219,7 @@ export default function DashboardPage() {
               <div className="text-[28px] md:text-[32px] font-bold text-accent mb-1">
                 {learningStats.accuracy}%
               </div>
-              <div className="text-[12px] font-medium text-ink/70">정답률</div>
+              <div className="text-[12px] font-medium text-text-secondary">정답률</div>
               <div className="mt-2">
                 <div className="brutal-progress h-2">
                   <div 
@@ -236,7 +238,7 @@ export default function DashboardPage() {
               <div className="text-[28px] md:text-[32px] font-bold text-ink mb-1">
                 {learningStats.currentStreak}
               </div>
-              <div className="text-[12px] font-medium text-ink/70">연속 정답</div>
+              <div className="text-[12px] font-medium text-text-secondary">연속 정답</div>
             </div>
 
             {/* Study Time */}
@@ -247,7 +249,7 @@ export default function DashboardPage() {
               <div className="text-[16px] md:text-[20px] font-bold text-ink mb-1">
                 {learningStats.studyTime}
               </div>
-              <div className="text-[12px] font-medium text-ink/70">총 학습 시간</div>
+              <div className="text-[12px] font-medium text-text-secondary">총 학습 시간</div>
             </div>
           </div>
         </motion.div>
@@ -265,7 +267,7 @@ export default function DashboardPage() {
                     </div>
                     <div>
                       <h3 className="text-[24px] font-bold text-ink">개인화 학습 분석</h3>
-                      <p className="text-[14px] text-ink/70">최근 활동 기반 맞춤 피드백</p>
+                      <p className="text-[14px] text-text-secondary">최근 활동 기반 맞춤 피드백</p>
                     </div>
                   </div>
                   <div className="brutal-badge bg-accent text-ink">
@@ -278,7 +280,7 @@ export default function DashboardPage() {
                   {/* Recent Questions */}
                   <div className="space-y-3">
                     <h4 className="text-[16px] font-bold text-ink mb-3">최근 학습 문항</h4>
-                    {mockPersonalContext.recentQuestions.slice(0, 4).map((question, index) => (
+                    {mockPersonalContext.recentQuestions.slice(0, 4).map((question) => (
                       <div
                         key={question.id}
                         className="flex items-center space-x-3 p-3 brutal-card bg-bg/50 hover:bg-bg transition-colors"
@@ -295,7 +297,7 @@ export default function DashboardPage() {
                           <div className="text-[14px] font-medium text-ink truncate">
                             {question.concept}
                           </div>
-                          <div className="text-[12px] text-ink/60">
+                          <div className="text-[12px] text-text-tertiary">
                             {new Date(question.timestamp).toLocaleDateString('ko-KR')}
                           </div>
                         </div>
@@ -313,7 +315,7 @@ export default function DashboardPage() {
                             <span className="text-[16px]">⚠️</span>
                             <span className="text-[14px] font-bold text-ink">{area}</span>
                           </div>
-                          <p className="text-[12px] text-ink/70">
+                          <p className="text-[12px] text-text-secondary">
                             추가 연습이 필요한 개념입니다
                           </p>
                         </div>
@@ -351,13 +353,13 @@ export default function DashboardPage() {
                     <h3 className="text-[20px] font-bold text-ink">AI 수학 튜터</h3>
                     <div className="flex items-center space-x-2 mt-1">
                       <div className="w-2 h-2 bg-success rounded-full animate-pulse" />
-                      <span className="text-[12px] text-ink/60">온라인 • 즉시 응답</span>
+                      <span className="text-[12px] text-text-tertiary">온라인 • 즉시 응답</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-4">
-                  <p className="text-[14px] text-ink/70 leading-relaxed">
+                  <p className="text-[14px] text-text-secondary leading-relaxed">
                     개인화된 학습기록을 바탕으로 맞춤형 설명과 연습 문제를 받아보세요.
                   </p>
 
@@ -425,13 +427,13 @@ export default function DashboardPage() {
                             <h4 className="text-[14px] font-bold text-ink leading-tight">
                               {activity.title}
                             </h4>
-                            <p className="text-[12px] text-ink/60 mt-1">
+                            <p className="text-[12px] text-text-tertiary mt-1">
                               {activity.timestamp}
                             </p>
                           </div>
                         </div>
                         
-                        <p className="text-[13px] text-ink/70 leading-relaxed">
+                        <p className="text-[13px] text-text-secondary leading-relaxed">
                           {activity.description}
                         </p>
                       </div>
@@ -445,7 +447,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="space-y-2">
                     <h4 className="text-[20px] font-bold text-ink">아직 기록이 없어요</h4>
-                    <p className="text-[14px] text-ink/70 max-w-md mx-auto">
+                    <p className="text-[14px] text-text-secondary max-w-md mx-auto">
                       첫 번째 퀴즈를 풀거나 AI 튜터와 대화를 시작해보세요!
                     </p>
                   </div>
@@ -475,12 +477,12 @@ export default function DashboardPage() {
                 <span className="text-[24px]">🎯</span>
                 <div>
                   <h4 className="text-[18px] font-bold text-ink">주간 목표</h4>
-                  <p className="text-[12px] text-ink/70">정답률 85% 달성하기</p>
+                  <p className="text-[12px] text-text-secondary">정답률 85% 달성하기</p>
                 </div>
               </div>
               <div className="text-right">
                 <div className="text-[20px] font-bold text-ink">{learningStats.accuracy}%</div>
-                <div className="text-[12px] text-ink/60">현재 진행률</div>
+                <div className="text-[12px] text-text-tertiary">현재 진행률</div>
               </div>
             </div>
             
@@ -491,7 +493,7 @@ export default function DashboardPage() {
               />
             </div>
             
-            <div className="flex justify-between mt-2 text-[12px] text-ink/60">
+            <div className="flex justify-between mt-2 text-[12px] text-text-tertiary">
               <span>0%</span>
               <span className="font-bold text-accent">목표: {learningStats.weeklyGoal}%</span>
               <span>100%</span>

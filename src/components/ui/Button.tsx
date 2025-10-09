@@ -4,12 +4,23 @@ import { forwardRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps {
   variant?: 'primary' | 'secondary' | 'danger' | 'success' | 'outline' | 'ghost';
   size?: 'sm' | 'md' | 'lg' | 'xl';
   rotation?: 'none' | 'slight' | 'mild' | 'bold';
   isLoading?: boolean;
+  className?: string | undefined;
+  disabled?: boolean | undefined;
+  children?: React.ReactNode;
+  onClick?: React.MouseEventHandler<HTMLButtonElement> | undefined;
+  onBlur?: React.FocusEventHandler<HTMLButtonElement> | undefined;
+  onFocus?: React.FocusEventHandler<HTMLButtonElement> | undefined;
+  type?: 'button' | 'submit' | 'reset';
+  form?: string | undefined;
+  formAction?: string | ((formData: FormData) => void | Promise<void>) | undefined;
+  'aria-label'?: string | undefined;
+  'aria-busy'?: boolean | undefined;
+  'aria-disabled'?: boolean | undefined;
 }
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(

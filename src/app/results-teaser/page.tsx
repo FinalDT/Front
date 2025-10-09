@@ -19,7 +19,7 @@ export default function ResultsTeaserPage() {
   useEffect(() => {
     const loadResults = async () => {
       try {
-        const savedSession = storage.get('guestSession');
+        const savedSession = storage.get<GuestSession>('guestSession');
         if (!savedSession || savedSession.id !== sessionId) {
           return;
         }
@@ -32,7 +32,7 @@ export default function ResultsTeaserPage() {
           setResult(mockResult);
 
           // 시간 데이터 로드
-          const savedQuestionTimes = storage.get('quizQuestionTimes') || savedSession.questionTimes || [];
+          const savedQuestionTimes = storage.get<number[]>('quizQuestionTimes') ?? [];
           setQuestionTimes(savedQuestionTimes);
         }
       } catch (error) {
@@ -63,7 +63,7 @@ export default function ResultsTeaserPage() {
           <h1 className="text-[32px] font-bold text-ink mb-4">
             결과를 찾을 수 없습니다
           </h1>
-          <p className="text-[16px] text-ink opacity-70 mb-8">
+          <p className="text-[16px] text-text-secondary mb-8">
             사전평가를 다시 진행해주세요.
           </p>
           <Link href="/try">
@@ -85,7 +85,7 @@ export default function ResultsTeaserPage() {
           <h1 className="text-[32px] md:text-[48px] font-bold text-ink mb-4">
             평가 완료!
           </h1>
-          <p className="text-[16px] md:text-[18px] text-ink opacity-70">
+          <p className="text-[16px] md:text-[18px] text-text-secondary">
             {session.grade} 사전평가 결과 미리보기
           </p>
           <div className="mt-4 p-3 bg-accent/20 border-[3px] border-accent max-w-md mx-auto">
@@ -119,7 +119,7 @@ export default function ResultsTeaserPage() {
                   정확한 점수는 회원가입 후 확인 가능합니다
                 </div>
               </div>
-              <p className="text-[14px] text-ink opacity-70">
+              <p className="text-[14px] text-text-secondary">
                 정확도: <span className="blur-sm" aria-hidden="true">{result.accuracy}%</span>
                 <span className="sr-only">정확한 정확도는 회원가입 후 확인 가능</span>
               </p>
@@ -154,7 +154,7 @@ export default function ResultsTeaserPage() {
                   정확한 레벨은 회원가입 후 확인 가능합니다
                 </div>
               </div>
-              <p className="text-[14px] text-ink opacity-70">
+              <p className="text-[14px] text-text-secondary">
                 A~C 등급 중 하나
               </p>
             </div>
@@ -171,7 +171,7 @@ export default function ResultsTeaserPage() {
                 </div>
                 <div>
                   <h3 className="text-[20px] font-bold text-ink">문제별 소요 시간</h3>
-                  <p className="text-[14px] text-ink/70">각 문제를 푸는 데 걸린 시간입니다</p>
+                  <p className="text-[14px] text-text-secondary">각 문제를 푸는 데 걸린 시간입니다</p>
                 </div>
               </div>
 
@@ -239,7 +239,7 @@ export default function ResultsTeaserPage() {
                     <span className="text-[14px] font-medium text-ink">
                       {concept.concept}
                     </span>
-                    <span className="text-[14px] text-ink opacity-70">
+                    <span className="text-[14px] text-text-secondary">
                       {concept.score}/{concept.maxScore}
                     </span>
                   </div>
@@ -268,7 +268,7 @@ export default function ResultsTeaserPage() {
                         <span className="text-[14px] font-medium text-ink">
                           {concept.concept}
                         </span>
-                        <span className="text-[14px] text-ink opacity-70">
+                        <span className="text-[14px] text-text-secondary">
                           {concept.score}/{concept.maxScore}
                         </span>
                       </div>
@@ -306,7 +306,7 @@ export default function ResultsTeaserPage() {
               <h2 className="text-[24px] font-bold text-ink">
                 전체 결과와 맞춤 학습을 확인하세요
               </h2>
-              <p className="text-[16px] text-ink opacity-70 max-w-2xl mx-auto">
+              <p className="text-[16px] text-text-secondary max-w-2xl mx-auto">
                 계정을 만들면 오늘 결과와 향후 추천 학습을 저장해 드려요.<br />
                 개인화된 AI 튜터와의 대화도 시작할 수 있습니다.
               </p>
@@ -349,7 +349,7 @@ export default function ResultsTeaserPage() {
                     <h4 className="text-[14px] font-bold text-ink">
                       {benefit.title}
                     </h4>
-                    <p className="text-[12px] text-ink opacity-70">
+                    <p className="text-[12px] text-text-secondary">
                       {benefit.description}
                     </p>
                   </div>

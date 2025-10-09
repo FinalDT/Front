@@ -61,7 +61,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         {helperText && !error && (
           <p
             id={helperId}
-            className="text-[12px] leading-[16px] text-ink opacity-70"
+            className="text-[12px] leading-[16px] text-text-secondary"
           >
             {helperText}
           </p>
