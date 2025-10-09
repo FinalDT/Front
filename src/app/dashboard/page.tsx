@@ -33,34 +33,111 @@ export default function DashboardPage() {
     // Update time every minute
     const timer = setInterval(() => setCurrentTime(new Date()), 60000);
 
-    setTimeout(() => setIsLoading(false), 800);
+    setTimeout(() => setIsLoading(false), 1500); // 로딩 시간 증가
 
     return () => clearInterval(timer);
   }, []);
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-bg via-soft/10 to-accent/5 p-4">
-        <div className="max-w-7xl mx-auto pt-8 space-y-8">
-          <div className="space-y-4">
-            <div className="h-12 bg-gray-300 rounded w-96 animate-pulse" />
-            <div className="h-6 bg-gray-300 rounded w-64 animate-pulse" />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[...Array(4)].map((_, i) => (
-              <SkeletonCard key={i} />
+      <div className="min-h-screen bg-gradient-to-br from-[#FF90E8] via-[#90E8FF] to-[#FFB3F0] flex items-center justify-center p-4">
+        <div className="text-center space-y-8 max-w-md mx-auto">
+          {/* 메인 로딩 애니메이션 */}
+          <motion.div
+            className="w-32 h-32 mx-auto bg-white border-[6px] border-black shadow-[12px_12px_0px_0px_#000] flex items-center justify-center"
+            animate={{
+              rotate: [0, 360],
+              scale: [1, 1.1, 1]
+            }}
+            transition={{
+              rotate: { duration: 2, repeat: Infinity, ease: "linear" },
+              scale: { duration: 1.5, repeat: Infinity, ease: "easeInOut" }
+            }}
+          >
+            <motion.span
+              className="text-6xl"
+              animate={{
+                scale: [1, 1.2, 1],
+                rotate: [0, 10, -10, 0]
+              }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+            >
+              📊
+            </motion.span>
+          </motion.div>
+
+          {/* 메시지 */}
+          <motion.div
+            className="space-y-4"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+          >
+            <h2 className="text-3xl md:text-4xl font-black text-black uppercase">
+              대시보드가 준비되어 있어요!
+            </h2>
+            <p className="text-xl font-bold text-black">
+              학습 데이터를 불러오고 있어요 ✨
+            </p>
+          </motion.div>
+
+          {/* 프로그레스 바 */}
+          <motion.div
+            className="w-full h-4 bg-white border-[3px] border-black shadow-[4px_4px_0px_0px_#000] overflow-hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.4 }}
+          >
+            <motion.div
+              className="h-full bg-gradient-to-r from-[#FF90E8] to-[#90E8FF]"
+              initial={{ width: 0 }}
+              animate={{ width: "100%" }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
+            />
+          </motion.div>
+
+          {/* 로딩 점들 */}
+          <div className="flex justify-center space-x-2">
+            {[0, 1, 2].map((i) => (
+              <motion.div
+                key={i}
+                className="w-3 h-3 bg-black rounded-full"
+                animate={{
+                  scale: [1, 1.5, 1],
+                  opacity: [0.3, 1, 0.3]
+                }}
+                transition={{
+                  duration: 1.5,
+                  repeat: Infinity,
+                  delay: i * 0.2
+                }}
+              />
             ))}
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {[...Array(3)].map((_, i) => (
-              <SkeletonCard key={i} />
-            ))}
-          </div>
+
+          {/* 재미있는 팁 */}
+          <motion.div
+            className="bg-white border-[3px] border-black shadow-[6px_6px_0px_0px_#000] p-4 rotate-1"
+            initial={{ opacity: 0, scale: 0.8, rotate: 0 }}
+            animate={{ opacity: 1, scale: 1, rotate: 1 }}
+            transition={{ delay: 0.6, duration: 0.5 }}
+          >
+            <p className="text-sm font-bold text-black mb-2">🎯 오늘의 팁!</p>
+            <p className="text-xs text-black">
+              매일 조금씩이라도 꾸준히 학습하면
+              실력이 빠르게 향상돼요!
+            </p>
+          </motion.div>
         </div>
       </div>
     );
   }
 
+<<<<<<< HEAD
   // 최근 학습 기록을 활동 형식으로 변환
   const recentActivities = mockStudyHistory.slice(0, 3).map((study) => {
     const typeConfig = {
@@ -88,6 +165,39 @@ export default function DashboardPage() {
       color: config.color
     };
   });
+=======
+  // 기존 대시보드 렌더링 시작
+
+  const recentActivities = [
+    {
+      id: '1',
+      type: 'quiz',
+      title: '사전평가 완료! 🎉',
+      description: '중2 수학 평가 (5문항) • 75% 정답률',
+      timestamp: '2시간 전',
+      icon: '📝',
+      color: 'bg-success/20 border-success'
+    },
+    {
+      id: '2',
+      type: 'tutor',
+      title: 'AI 튜터와 대화',
+      description: '이차방정식 개념 질문 • 3개 답변',
+      timestamp: '3시간 전',
+      icon: '💬',
+      color: 'bg-info/20 border-info'
+    },
+    {
+      id: '3',
+      type: 'context',
+      title: '학습 분석 업데이트',
+      description: '최근 6문항 상세 분석 완료',
+      timestamp: '1일 전',
+      icon: '📊',
+      color: 'bg-warning/20 border-warning'
+    }
+  ];
+>>>>>>> ef5ac3201f660ce80a9e54e22081460ca97905d3
 
   const learningStats = {
     totalQuestions: mockLearningStatistics.totalQuestions,
@@ -469,6 +579,53 @@ export default function DashboardPage() {
           </div>
         </motion.div>
 
+        {/* Power BI Dashboard */}
+        <motion.div variants={itemVariants} className="mt-8">
+          <div className="brutal-card p-8">
+            <div className="space-y-6">
+              <div className="flex items-center space-x-3">
+                <div className="w-12 h-12 brutal-card bg-info flex items-center justify-center text-[20px]">
+                  📊
+                </div>
+                <div>
+                  <h3 className="text-[24px] font-bold text-ink">학습 분석 대시보드</h3>
+                  <p className="text-[14px] text-ink/70">실시간 학습 데이터 분석 및 시각화</p>
+                </div>
+              </div>
+
+              <div className="brutal-card p-6 bg-white border-[4px] border-ink shadow-[8px_8px_0_rgba(0,0,0,1)]">
+                <div className="w-full h-[800px] min-h-[800px] border-[3px] border-ink/20 bg-gray-50 overflow-hidden">
+                  <iframe
+                    title="Power BI Dashboard - 학습자 데이터 분석"
+                    width="100%"
+                    height="100%"
+                    src="https://app.fabric.microsoft.com/view?r=eyJrIjoiMDE0YjEyODktMjJmMC00ZDViLWExZTUtNDI5ZDdkMDg2YWUyIiwidCI6IjVmYjI1NmYwLWZiZjItNDBkMi04MWQ1LWJhYzFiMzJjNDE5ZCJ9&filter=gold%20vw_personal_item_enriched/learnerID%20eq%20%27A080000014%27%22"
+                    frameBorder="0"
+                    allowFullScreen={true}
+                    scrolling="no"
+                    className="w-full h-full"
+                    style={{
+                      minHeight: '800px',
+                      border: 'none',
+                      display: 'block'
+                    }}
+                  />
+                </div>
+
+                {/* Power BI 확대 버튼 */}
+                <div className="mt-4 flex justify-end">
+                  <button
+                    onClick={() => window.open('https://app.fabric.microsoft.com/view?r=eyJrIjoiMDE0YjEyODktMjJmMC00ZDViLWExZTUtNDI5ZDdkMDg2YWUyIiwidCI6IjVmYjI1NmYwLWZiZjItNDBkMi04MWQ1LWJhYzFiMzJjNDE5ZCJ9&filter=gold%20vw_personal_item_enriched/learnerID%20eq%20%27A080000014%27%22', '_blank')}
+                    className="px-4 py-2 bg-accent border-[3px] border-ink shadow-[3px_3px_0_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0_rgba(0,0,0,1)] transition-all duration-150 text-[14px] font-bold text-ink"
+                  >
+                    🔍 전체 화면으로 보기
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
         {/* Weekly Goal Progress */}
         <motion.div variants={itemVariants} className="mt-8">
           <div className="brutal-card p-6 bg-gradient-to-r from-success/20 to-accent/10">
@@ -485,15 +642,20 @@ export default function DashboardPage() {
                 <div className="text-[12px] text-text-tertiary">현재 진행률</div>
               </div>
             </div>
-            
+
             <div className="brutal-progress h-4">
-              <div 
+              <div
                 className="brutal-progress-fill h-full transition-all duration-1000 ease-out"
                 style={{ width: `${(learningStats.accuracy / learningStats.weeklyGoal) * 100}%` }}
               />
             </div>
+<<<<<<< HEAD
             
             <div className="flex justify-between mt-2 text-[12px] text-text-tertiary">
+=======
+
+            <div className="flex justify-between mt-2 text-[12px] text-ink/60">
+>>>>>>> ef5ac3201f660ce80a9e54e22081460ca97905d3
               <span>0%</span>
               <span className="font-bold text-accent">목표: {learningStats.weeklyGoal}%</span>
               <span>100%</span>

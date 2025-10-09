@@ -18,9 +18,18 @@ const nextConfig: NextConfig = {
   experimental: {
     // 향후 PPR(Partial Prerendering) 활성화 고려
     // ppr: true,
-    
+
     // 최적화된 패키지 임포트
     optimizePackageImports: ['@/components/ui', '@/components/features'],
+
+    // Web Vitals 경고 비활성화
+    webVitalsAttribution: [],
+  },
+
+  // 개발 환경에서 Web Vitals 경고 비활성화
+  onDemandEntries: {
+    // page extensions
+    pageExtensions: ['tsx', 'ts', 'jsx', 'js'],
   },
   
   // 헤더 보안 설정

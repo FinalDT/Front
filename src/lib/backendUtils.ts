@@ -33,7 +33,7 @@ export const BACKEND_CONFIG = {
   TEST_ID: 'A070000043',  // 사전평가용 고정
   GENDER: 'M',
   SCHOOL: 'S01',
-  BASE_URL: 'http://localhost:3001' // 백엔드 URL
+  BASE_URL: process.env.NEXT_PUBLIC_BACKEND_API_URL || 'http://localhost:3001' // 백엔드 URL
 };
 
 /**
@@ -116,7 +116,8 @@ export function transformQuizDataForBackend(frontendData: {
  */
 export async function sendQuizDataToBackend(backendData: BackendQuizData): Promise<boolean> {
   try {
-    const response = await fetch(`${BACKEND_CONFIG.BASE_URL}/api/quiz/submit`, {
+    const endpoint = process.env.NEXT_PUBLIC_QUIZ_SUBMIT_ENDPOINT || '/api/quiz/submit';
+    const response = await fetch(`${BACKEND_CONFIG.BASE_URL}${endpoint}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
